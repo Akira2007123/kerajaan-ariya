@@ -12,16 +12,16 @@ export default function App() {
   return (
     <>
       <canvas id="c" className="block touch-none"></canvas>
-      <div id="intro"><h1 id="in"></h1><p id="introt"></p><p id="tag"></p><button id="go"></button></div>
+      <div id="intro"><div className="plate"><p id="kick"></p><h1 id="in"></h1><p id="cls"></p><p id="introt"></p><ul id="chips"></ul></div><p id="tag"></p><button id="go"></button></div>
       
       <div id="toast" className="card"></div>
       <div id="secask" className="card" role="dialog" aria-live="assertive"><h2 id="sa-t"></h2><p id="sa-q"></p><div className="yn"><button id="sa-yes"></button><button id="sa-no"></button></div></div>
       <button id="sechip" className="card" hidden>🔒 <span id="sechipt"></span></button>
       <div className="hud">
-        <div className="card id"><b id="nm"></b><span id="rl"></span><div className="coin" id="coin">🪙 0/7</div><div className="xp"><i id="xpb"></i></div></div>
+        <div className="card id"><b id="nm"></b><span id="rl"></span><div className="coin" id="coin">🪙 0/7</div><div className="xp"><i id="xpb"></i></div><button id="next" className="nx"></button></div>
         <div className="card hint" id="hint"></div>
       </div>
-      <nav id="nav" aria-label="Menu"></nav>
+      <section id="guide" className="card" role="dialog" aria-labelledby="g-t"><h2 id="g-t"></h2><ol id="g-l"></ol><div className="gb"><button id="g-go"></button><button id="g-skip"></button></div></section><nav id="nav" aria-label="Menu"></nav>
       <div id="joy" aria-hidden="true"><div id="knob"></div></div>
       <button id="back" className="card" hidden>←&nbsp;<span id="backt"></span></button>
       <button id="gear" className="card" aria-label="Settings">⚙︎</button>

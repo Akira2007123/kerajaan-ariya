@@ -113,3 +113,26 @@ body.touch #joy{display:block}body.nohud #joy{display:none}
 @media (max-width:700px){#sechip{left:12px;top:calc(env(safe-area-inset-top,0px) + 126px);transform:none}}
 
 #pc .seg{margin:10px 0 6px}
+
+/* kartu identitas di layar intro */
+#intro .plate{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:min(680px,92vw);padding:18px 26px 20px;border:3px solid var(--warm);border-radius:14px;background:rgba(20,14,34,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 0 0 3px rgba(0,0,0,.35),0 18px 40px rgba(0,0,0,.35);color:#fff6e0}
+#intro .plate p{text-shadow:none;max-width:46ch}
+#kick{font-family:MedievalSharp,DotGothic16,Georgia,serif;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--warm);margin:0}
+#cls{font-weight:800;font-size:clamp(15px,2.2vw,19px);color:#ffd98a}
+#introt{font-size:15px;opacity:.95}
+#chips{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+#chips li{font-size:13px;font-weight:700;padding:5px 10px;border-radius:999px;border:1.5px solid rgba(255,217,138,.55);background:rgba(255,217,138,.12);white-space:nowrap}
+#intro>#tag{position:relative;z-index:1;font-weight:700;font-size:14px;color:#fff6e0;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+@media (max-width:520px){#intro .plate{padding:14px 14px 16px;gap:8px}#chips li{font-size:12px;padding:4px 8px}#introt{font-size:14px}}
+
+/* onboarding di dalam kota */
+.sk small{grid-column:1/-1;margin-top:-4px;opacity:.8;font-size:12.5px}
+.nx{pointer-events:auto;display:block;margin-top:7px;width:100%;text-align:left;font:inherit;font-size:13px;font-weight:800;padding:5px 8px;border:2px solid var(--line);border-radius:6px;background:var(--warm);color:#2a1a10;cursor:pointer}
+.nx:hover{filter:brightness(1.08)}.nx.done{background:var(--bar);color:var(--ink);cursor:default}
+#guide{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 78px);transform:translate(-50%,16px);width:min(440px,calc(100vw - 24px));padding:16px 18px;z-index:4;opacity:0;pointer-events:none;transition:.35s}
+#guide.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#guide h2{margin:0 0 8px;font-size:20px}
+#guide ol{margin:0 0 12px;padding-left:20px;line-height:1.5;font-size:14px}#guide li{margin:4px 0}
+#guide .gb{display:flex;gap:8px;flex-wrap:wrap}
+#guide .gb button{font:inherit;font-weight:800;font-size:14px;padding:8px 12px;border:2px solid var(--line);border-radius:6px;cursor:pointer;background:var(--bar);color:var(--ink)}
+#guide #g-go{background:var(--warm);color:#2a1a10;box-shadow:3px 3px 0 var(--line)}

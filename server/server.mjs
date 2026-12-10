@@ -29,4 +29,4 @@ createServer(async (req, res) => {
     console.error(err);
     res.writeHead(500); res.end("Server error");
   }
-}).listen(port, () => console.log(`Kerajaan Ariya berjalan di http://localhost:${port}`));
+}).listen(port, () => console.log(`Ariya berjalan di http://localhost:${port}`));

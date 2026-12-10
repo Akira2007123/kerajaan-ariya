@@ -1,4 +1,4 @@
-# Kerajaan Ariya – profil game 3D
+# Ariya – profil game 3D
 
 Website profil interaktif bertema kerajaan (EN / ID / JP). Dibuat dengan **Three.js**, **React (TSX)**, **TypeScript**, **Tailwind CSS**, dan **Node.js**.
 

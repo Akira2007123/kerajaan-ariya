@@ -6,7 +6,7 @@ const S=ME.stations,$=id=>document.getElementById(id),seen=new Set();
 let openI=-1,lang='en',qTab=0;
 const cur=i=>Object.assign({},S[i],D[lang][i]);
 function applyLang(){const u=UI[lang];document.documentElement.lang=lang==='jp'?'ja':lang;
-  $('rl').textContent=u.role;$('hint').textContent=u.hint;$('introt').textContent=u.intro;$('tag').textContent=u.tag;$('go').textContent=u.go;$('x').setAttribute('aria-label',u.close);
+  $('rl').textContent=u.role;$('hint').textContent=u.hint;$('introt').textContent=u.intro;$('tag').textContent=u.tag;$('g-t').textContent=u.gT;$('g-l').innerHTML=u.gS.map(x=>`<li>${x}</li>`).join('');$('g-go').textContent=u.gGo;$('g-skip').textContent=u.gSkip;updateNext();$('kick').textContent=u.kick;$('cls').textContent=u.cls;$('chips').replaceChildren(...u.chips.map(c=>{const l=document.createElement('li');l.textContent=c;return l}));$('go').textContent=u.go;$('x').setAttribute('aria-label',u.close);
   document.querySelectorAll('#seg-lang button').forEach(e=>e.classList.toggle('on',e.dataset.l===lang));
   $('st-t').textContent=u.st;$('st-gyro').textContent=u.gyro;document.querySelector('#seg-gyro [data-y="1"]').textContent=u.on;document.querySelector('#seg-gyro [data-y="0"]').textContent=u.off;
   document.querySelectorAll('#seg-gyro button').forEach(b=>b.classList.toggle('on',(b.dataset.y==='1')===gyroOn));
@@ -20,10 +20,16 @@ function applyLang(){const u=UI[lang];document.documentElement.lang=lang==='jp'?
 $('nm').textContent=ME.name;$('in').textContent=ME.name;
 let introOff=false;const start=()=>{if(introOff)return;introOff=true;$('intro').classList.add('off');startEnter()};
 $('go').onclick=start;$('intro').addEventListener('wheel',start,{passive:true});let ty0=0;$('intro').addEventListener('touchstart',e=>{ty0=e.touches[0].clientY},{passive:true});$('intro').addEventListener('touchend',e=>{if(ty0-e.changedTouches[0].clientY>50)start()});addEventListener('keydown',e=>{if(e.key==='Enter')start()});
+/* onboarding di dalam kota: kartu quest + tombol "selanjutnya" di HUD */
+var guided=false;
+function updateNext(){const u=UI[lang],b=$('next');if(!b)return;const i=S.findIndex((_,k)=>!seen.has(k));if(i<0){b.textContent=u.done;b.classList.add('done');b.onclick=null}else{b.classList.remove('done');b.textContent=u.nx+' '+cur(i).label+' →';b.onclick=()=>{hideGuide();goTo(i)}}}
+function showGuide(){if(guided)return;guided=true;$('guide').classList.add('on')}
+function hideGuide(){$('guide').classList.remove('on')}
+$('g-go').onclick=()=>{hideGuide();goTo(0)};$('g-skip').onclick=hideGuide;addEventListener('keydown',e=>{if(e.key==='Escape')hideGuide()});
 function render(i){
   const s=cur(i);let h=`<h2>${s.title}</h2><p class="say">“${s.say}”</p>`+(s.html||"");
   if(s.boxes)h+=s.boxes.map(a=>`<div class="q"><b>${a[0]}</b><span class="v">${a[1]}</span>${a[2]?`<small>${a[2]}</small>`:""}</div>`).join("");
-  if(s.skills)h+=s.skills.map(a=>`<div class="sk"><span>${a[0]}</span><div class="b"><i style="width:${a[1]}%"></i></div><span>${a[1]}</span></div>`).join("");
+  if(s.skills)h+=s.skills.map(a=>`<div class="sk"><span>${a[0]}</span><div class="b"><i style="width:${a[1]}%"></i></div><span>${a[1]}</span>${a[2]?`<small>${a[2]}</small>`:""}</div>`).join("");
   if(s.tabs)h+=`<div class="seg">${s.tabs.map((t,k)=>`<button data-tab="${k}" class="${k===qTab?'on':''}">${t}</button>`).join('')}</div>`;
   if(s.projects&&qTab===1)h+=s.projects.map(a=>`<div class="q"><b>${a[0]}</b><small>${a[1]}</small></div>`).join("");
   if(s.quests&&(!s.tabs||qTab===0))h+=s.quests.map(a=>`<div class="q"><b>${a[0]}</b><small>${a[1]}</small></div>`).join("");
@@ -32,7 +38,7 @@ function render(i){
   if(s.items)h+=s.items.map(a=>`<span class="tag">${a}</span>`).join("");
   if(s.games)h+=`<h3>${s.gamesT}</h3>`+s.games.map(a=>`<div class="q"><b>${a[0]}</b>${a[1]?`<small>${a[1]}</small>`:""}</div>`).join("");
   $('pc').innerHTML=h;$('panel').classList.add('on');$('panel').scrollTop=0;$('pc').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{qTab=+b.dataset.tab;render(i)});
-  seen.add(i);openI=i;secOpen=false;updateChip();
+  seen.add(i);updateNext();openI=i;secOpen=false;updateChip();
   if(typeof coins!=='undefined'&&coins[i])grab(coins[i]);
 }
 const closeP=()=>{openI=-1;qTab=0;secOpen=false;$('panel').classList.remove('on');if(typeof updateChip==='function')updateChip()};
@@ -443,9 +449,9 @@ const E1=1.6,E2=5.2,E3=8,ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 cam.position.copy(IP);cam.lookAt(IL);
 function setMode(m){mode=m;lbs.forEach(l=>l.visible=m==='play');updateChip()}
 function startEnter(){if(mode!=='intro')return;setMode('enter');et=0;closeS();closeP();g0=null;if(document.body.classList.contains('touch'))gyroInit()}
-function goIntro(){setMode('intro');$('intro').classList.remove('off');introOff=false;document.body.classList.add('nohud');$('back').hidden=true;
+function goIntro(){hideGuide();setMode('intro');$('intro').classList.remove('off');introOff=false;document.body.classList.add('nohud');$('back').hidden=true;
   gate.visible=true;doorA=0;closeP();closeS();target=null;hero.position.set(0,.16,-1);hero.rotation.y=Math.PI;lastNear=-1;camYaw=0;camEl=.42;gyY=gyP=0;resetCoins()}
-function resetCoins(){got=0;coins.forEach(c=>c.visible=true);secUnlocked=false;secOpen=false;$('secask').classList.remove('on');updateChip();$('coin').textContent='🪙 0/'+coins.length;$('xpb').style.width='0%';seen.clear()}
+function resetCoins(){got=0;coins.forEach(c=>c.visible=true);secUnlocked=false;secOpen=false;$('secask').classList.remove('on');updateChip();$('coin').textContent='🪙 0/'+coins.length;$('xpb').style.width='0%';seen.clear();updateNext()}
 const closeS=()=>$('settings').classList.remove('on');
 $('gear').onclick=()=>$('settings').classList.toggle('on');
 $('seg-lang').onclick=e=>{const l=e.target.dataset&&e.target.dataset.l;if(l&&l!==lang){lang=l;applyLang()}};
@@ -526,7 +532,7 @@ function loop(){
     else{const k=ease((et-E2)/(E3-E2));CP.lerpVectors(P2,P3,k);CL.lerpVectors(L2,L3,k)}
     cam.position.copy(CP);camL.copy(CL);cam.lookAt(camL);
     
-    if(et>=E3){setMode('play');document.body.classList.remove('nohud');$('back').hidden=false}}
+    if(et>=E3){setMode('play');showGuide();document.body.classList.remove('nohud');$('back').hidden=false}}
   else{
     let near=-1;pos.forEach((p,i)=>{if(hero.position.distanceTo(p)<2.6)near=i});
     if(near!==-1&&near!==lastNear)render(near);
