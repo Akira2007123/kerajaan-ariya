@@ -11,7 +11,7 @@ export default function App() {
 
   return (
     <>
-      <canvas id="c" className="block touch-none"></canvas>
+      <canvas id="c" className="block touch-none"></canvas><div id="vig" aria-hidden="true"></div>
       <div id="intro"><div className="plate"><p id="kick"></p><h1 id="in"></h1><p id="cls"></p><p id="introt"></p><ul id="chips"></ul></div><p id="tag"></p><button id="go"></button></div>
       
       <div id="toast" className="card"></div>

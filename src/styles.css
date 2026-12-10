@@ -136,3 +136,21 @@ body.touch #joy{display:block}body.nohud #joy{display:none}
 #guide .gb{display:flex;gap:8px;flex-wrap:wrap}
 #guide .gb button{font:inherit;font-weight:800;font-size:14px;padding:8px 12px;border:2px solid var(--line);border-radius:6px;cursor:pointer;background:var(--bar);color:var(--ink)}
 #guide #g-go{background:var(--warm);color:#2a1a10;box-shadow:3px 3px 0 var(--line)}
+
+/* vignette sinematik di atas dunia 3D, di bawah semua UI */
+#vig{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 115% 95% at 50% 42%,rgba(0,0,0,0) 58%,rgba(6,5,20,.34) 100%)}
+
+/* profil rahasia: daftar lagu, tombol Close di bagian bawah, dan pesan penutup */
+.songs{margin:4px 0 0;padding-left:22px;line-height:1.6}
+.sec-close{display:block;width:100%;margin:16px 0 4px;min-height:46px;font:inherit;font-weight:800;font-size:16px;border:2px solid var(--line);border-radius:8px;background:var(--warm);color:#2a1a10;cursor:pointer;box-shadow:3px 3px 0 var(--line)}
+.sec-close:hover{filter:brightness(1.07)}.sec-close:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.bye{min-height:220px;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px 12px;animation:byeIn .6s ease-out both}
+.bye p{margin:0;font-size:20px;line-height:1.5;font-weight:700;max-width:30ch}
+@keyframes byeIn{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){.bye{animation:none}}
+
+/* tombol X dan Close di profil rahasia berkedip lembut (sekitar 1x per 1,4 detik) supaya mudah ditemukan */
+@keyframes secBlink{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(255,122,61,0)}50%{opacity:.55;box-shadow:0 0 0 6px rgba(255,122,61,.45)}}
+#panel.sec #x,#panel.sec .sec-close{animation:secBlink 1.4s ease-in-out infinite}
+#panel.sec #x:hover,#panel.sec #x:focus-visible,#panel.sec .sec-close:hover,#panel.sec .sec-close:focus-visible{animation:none;opacity:1}
+@media (prefers-reduced-motion:reduce){#panel.sec #x,#panel.sec .sec-close{animation:none}}
