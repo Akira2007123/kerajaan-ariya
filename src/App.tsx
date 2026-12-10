@@ -1,0 +1,36 @@
+import { useEffect, useRef } from "react";
+
+// Kerangka UI (HUD, menu, panel, pengaturan). Logika game ada di src/engine/kingdom.ts
+export default function App() {
+  const booted = useRef(false);
+  useEffect(() => {
+    if (booted.current) return;
+    booted.current = true;
+    import("./engine/kingdom"); // dijalankan setelah elemen di bawah ini dipasang di DOM
+  }, []);
+
+  return (
+    <>
+      <canvas id="c" className="block touch-none"></canvas>
+      <div id="intro"><h1 id="in"></h1><p id="introt"></p><p id="tag"></p><button id="go"></button></div>
+      
+      <div id="toast" className="card"></div>
+      <div id="secask" className="card" role="dialog" aria-live="assertive"><h2 id="sa-t"></h2><p id="sa-q"></p><div className="yn"><button id="sa-yes"></button><button id="sa-no"></button></div></div>
+      <button id="sechip" className="card" hidden>🔒 <span id="sechipt"></span></button>
+      <div className="hud">
+        <div className="card id"><b id="nm"></b><span id="rl"></span><div className="coin" id="coin">🪙 0/7</div><div className="xp"><i id="xpb"></i></div></div>
+        <div className="card hint" id="hint"></div>
+      </div>
+      <nav id="nav" aria-label="Menu"></nav>
+      <div id="joy" aria-hidden="true"><div id="knob"></div></div>
+      <button id="back" className="card" hidden>←&nbsp;<span id="backt"></span></button>
+      <button id="gear" className="card" aria-label="Settings">⚙︎</button>
+      <section id="settings" className="card" role="dialog" aria-label="Settings"><button id="st-x" className="xbtn" aria-label="Close">X</button><h2 id="st-t"></h2>
+       <div className="row"><b id="st-lang"></b><div className="seg" id="seg-lang"><button data-l="en">EN</button><button data-l="id">ID</button><button data-l="jp">JP</button></div></div>
+       <div className="row"><b id="st-gfx"></b><div className="seg" id="seg-gfx"><button data-g="low"></button><button data-g="high"></button></div></div>
+       <div className="row" id="row-gyro"><b id="st-gyro"></b><div className="seg" id="seg-gyro"><button data-y="1"></button><button data-y="0"></button></div></div>
+       <p id="st-desc" className="idn"></p><button id="st-welcome" className="wide"></button></section>
+      <section id="panel" className="card" role="dialog" aria-live="polite"><button id="x" aria-label="Tutup">X</button><div id="pc"></div></section>
+    </>
+  );
+}
