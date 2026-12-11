@@ -23,9 +23,14 @@ $('go').onclick=start;$('intro').addEventListener('wheel',start,{passive:true});
 /* onboarding di dalam kota: kartu quest + tombol "selanjutnya" di HUD */
 var guided=false;
 function updateNext(){const u=UI[lang],b=$('next');if(!b)return;const i=S.findIndex((_,k)=>!seen.has(k));if(i<0){b.textContent=u.done;b.classList.add('done');b.onclick=null}else{b.classList.remove('done');b.textContent=u.nx+' '+cur(i).label+' →';b.onclick=()=>{hideGuide();goTo(i)}}}
-function showGuide(){if(guided)return;guided=true;$('guide').classList.add('on')}
-function hideGuide(){$('guide').classList.remove('on')}
-$('g-go').onclick=()=>{hideGuide();goTo(0)};$('g-skip').onclick=hideGuide;addEventListener('keydown',e=>{if(e.key==='Escape')hideGuide()});
+/* kartu quest tampil di tengah sebagai jendela wajib: semua kontrol lain terkunci sampai salah satu tombolnya ditekan */
+let guideOn=false,guideAt=0;const LOCK=()=>['c','nav','back','gear','sechip','settings','joy'].map($).concat([...document.querySelectorAll('.hud')]).filter(Boolean);
+function lockUI(on){LOCK().forEach(el=>{if(on)el.setAttribute('inert','');else el.removeAttribute('inert')});document.body.classList.toggle('guiding',on);$('guidebd').classList.toggle('on',on)}
+function showGuide(){if(guided)return;guided=true;guideOn=true;guideAt=performance.now();for(const k in keys)keys[k]=false;joy.x=joy.y=0;target=null;drag=null;closeS();lockUI(true);$('guide').classList.add('on');setTimeout(()=>{try{$('g-go').focus({preventScroll:true})}catch(_){}},350)}
+function hideGuide(){guideOn=false;for(const k in keys)keys[k]=false;lockUI(false);$('guide').classList.remove('on')}
+/* tap untuk melewati animasi gerbang tidak boleh ikut menekan tombol kartu yang baru muncul */
+const guideReady=()=>performance.now()-guideAt>600;
+$('g-go').onclick=()=>{if(!guideReady())return;hideGuide();goTo(0)};$('g-skip').onclick=()=>{if(guideReady())hideGuide()};
 function render(i){$('panel').classList.remove('sec');
   const s=cur(i);let h=`<h2>${s.title}</h2><p class="say">“${s.say}”</p>`+(s.html||"");
   if(s.boxes)h+=s.boxes.map(a=>`<div class="q"><b>${a[0]}</b><span class="v">${a[1]}</span>${a[2]?`<small>${a[2]}</small>`:""}</div>`).join("");
@@ -515,7 +520,7 @@ const ray=new THREE.Raycaster(),pt=new THREE.Vector2();
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 let drag=null;
 function pick(x,y){pt.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(pt,cam);const h=ray.intersectObjects(hits,true);if(h.length){let o=h[0].object;while(o&&o.userData.i===undefined)o=o.parent;if(o)goTo(o.userData.i)}}
-cv.addEventListener('pointerdown',e=>{if(mode==='enter'){et=E3;return}if(mode!=='play')return;
+cv.addEventListener('pointerdown',e=>{if(mode==='enter'){et=E3;return}if(mode!=='play'||guideOn)return;
   if(e.pointerType==='mouse'&&e.button===0){pick(e.clientX,e.clientY);return}
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:e.pointerType};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;camYaw-=(e.clientX-drag.x)*.006;camEl=Math.min(1,Math.max(.12,camEl+(e.clientY-drag.y)*.004));drag.x=e.clientX;drag.y=e.clientY});
@@ -561,7 +566,7 @@ const clk=new THREE.Clock(),reduce=matchMedia('(prefers-reduced-motion: reduce)'
 function loop(){
   const dt=Math.min(clk.getDelta(),.05),t=clk.elapsedTime;
   let dx=0,dz=0,moving=false,spd=1;
-  if(mode==='play'){
+  if(mode==='play'&&!guideOn){
     let ix=0,iy=0;
     if(keys['w']||keys['arrowup'])iy+=1;if(keys['s']||keys['arrowdown'])iy-=1;
     if(keys['a']||keys['arrowleft'])ix-=1;if(keys['d']||keys['arrowright'])ix+=1;

@@ -33,7 +33,7 @@ export default function App() {
         <div className="card id"><b id="nm"></b><span id="rl"></span><div className="coin" id="coin">🪙 0/7</div><div className="xp"><i id="xpb"></i></div><button id="next" className="nx"></button></div>
         <div className="card hint" id="hint"></div>
       </div>
-      <section id="guide" className="card" role="dialog" aria-labelledby="g-t"><h2 id="g-t"></h2><ol id="g-l"></ol><div className="gb"><button id="g-go"></button><button id="g-skip"></button></div></section><nav id="nav" aria-label="Menu"></nav>
+      <div id="guidebd" aria-hidden="true"></div><section id="guide" className="card" role="dialog" aria-modal="true" aria-labelledby="g-t"><h2 id="g-t"></h2><ol id="g-l"></ol><div className="gb"><button id="g-go"></button><button id="g-skip"></button></div></section><nav id="nav" aria-label="Menu"></nav>
       <div id="joy" aria-hidden="true"><div id="knob"></div></div>
       <button id="back" className="card" hidden>←&nbsp;<span id="backt"></span></button>
       <button id="gear" className="card" aria-label="Settings">⚙︎</button>
