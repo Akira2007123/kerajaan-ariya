@@ -157,3 +157,11 @@ body.touch #joy{display:block}body.nohud #joy{display:none}
 
 /* START ditekan sebelum kastil siap */
 #go.wait{animation:none;opacity:.8;cursor:progress}
+
+/* kartu quest di tengah layar + latar gelap yang mengunci semua interaksi */
+#guidebd{position:fixed;inset:0;z-index:10;background:rgba(6,5,20,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .35s;touch-action:none}
+#guidebd.on{opacity:1;pointer-events:auto}
+#guide{top:50%;bottom:auto;transform:translate(-50%,-46%) scale(.96);z-index:11;max-height:calc(100dvh - 32px);overflow:auto}
+#guide.on{transform:translate(-50%,-50%) scale(1)}
+body.guiding #joy{display:none}
+@media (prefers-reduced-motion:reduce){#guide,#guidebd{transition:none}}
