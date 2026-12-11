@@ -154,3 +154,6 @@ body.touch #joy{display:block}body.nohud #joy{display:none}
 #panel.sec #x,#panel.sec .sec-close{animation:secBlink 1.4s ease-in-out infinite}
 #panel.sec #x:hover,#panel.sec #x:focus-visible,#panel.sec .sec-close:hover,#panel.sec .sec-close:focus-visible{animation:none;opacity:1}
 @media (prefers-reduced-motion:reduce){#panel.sec #x,#panel.sec .sec-close{animation:none}}
+
+/* START ditekan sebelum kastil siap */
+#go.wait{animation:none;opacity:.8;cursor:progress}
