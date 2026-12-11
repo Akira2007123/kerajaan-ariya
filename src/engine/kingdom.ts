@@ -31,12 +31,21 @@ function hideGuide(){guideOn=false;for(const k in keys)keys[k]=false;lockUI(fals
 /* tap untuk melewati animasi gerbang tidak boleh ikut menekan tombol kartu yang baru muncul */
 const guideReady=()=>performance.now()-guideAt>600;
 $('g-go').onclick=()=>{if(!guideReady())return;hideGuide();goTo(0);navFade();navNudge()};$('g-skip').onclick=()=>{if(!guideReady())return;hideGuide();navFade();navNudge()};
+/* kontak: semua baris berupa link -> tampil sebagai tombol besar dengan ikon */
+const CI={email:'✉️',instagram:'📸',tiktok:'🎵',github:'🐙'};
+const isContact=b=>b.length>0&&b.every(a=>/^<a\s/.test(a[1]));
+const linkOf=v=>{const m=/href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/.exec(v);return m?{href:m[1],text:m[2]}:null};
+function contactHTML(b){return `<div class="cgrid">`+b.map(a=>{const k=linkOf(a[1]);if(!k)return '';return `<a class="cbtn" href="${k.href}" target="_blank" rel="noopener"><span class="ci" aria-hidden="true">${CI[String(a[0]).toLowerCase()]||'🔗'}</span><span class="ct"><b>${a[0]}</b><span class="h">${k.text}</span></span><span class="go" aria-hidden="true">↗</span></a>`}).join('')+`</div>`}
+/* proyek: kartu dengan deskripsi dan tag tech stack; baris GitHub jadi tombol */
+function projHTML(p,l=lang){return p.map(a=>{const k=linkOf(a[1]);if(k)return `<a class="cbtn pjgh" href="${k.href}" target="_blank" rel="noopener"><span class="ci" aria-hidden="true">🐙</span><span class="ct"><b>${UI[l].ghAll}</b><span class="h">${k.text}</span></span><span class="go" aria-hidden="true">↗</span></a>`;
+  const parts=String(a[1]).split(' · '),stack=parts.length>1?parts.pop().split(/,\s*|、/).filter(Boolean):[];
+  return `<article class="pj"><b>${a[0]}</b><p>${parts.join(' · ')}</p><div>${stack.map(t=>`<span class="tg">${t}</span>`).join('')}</div></article>`}).join('')}
 function render(i){const wasOpen=$('panel').classList.contains('on');if(!wasOpen)rememberOpener();$('panel').classList.remove('sec');
   const s=cur(i);let h=`<h2>${s.title}</h2><p class="say">“${s.say}”</p>`+(s.html||"");
-  if(s.boxes)h+=s.boxes.map(a=>`<div class="q"><b>${a[0]}</b><span class="v">${a[1]}</span>${a[2]?`<small>${a[2]}</small>`:""}</div>`).join("");
+  if(s.boxes)h+=isContact(s.boxes)?contactHTML(s.boxes):s.boxes.map(a=>`<div class="q"><b>${a[0]}</b><span class="v">${a[1]}</span>${a[2]?`<small>${a[2]}</small>`:""}</div>`).join("");
   if(s.skills)h+=s.skills.map(a=>`<div class="sk"><span>${a[0]}</span><div class="b"><i style="width:${a[1]}%"></i></div><span>${a[1]}</span>${a[2]?`<small>${a[2]}</small>`:""}</div>`).join("");
   if(s.tabs)h+=`<div class="seg">${s.tabs.map((t,k)=>`<button data-tab="${k}" class="${k===qTab?'on':''}">${t}</button>`).join('')}</div>`;
-  if(s.projects&&qTab===1)h+=s.projects.map(a=>`<div class="q"><b>${a[0]}</b><small>${a[1]}</small></div>`).join("");
+  if(s.projects&&qTab===1)h+=projHTML(s.projects);
   if(s.quests&&(!s.tabs||qTab===0))h+=s.quests.map(a=>`<div class="q"><b>${a[0]}</b><small>${a[1]}</small></div>`).join("");
   if(s.timeline)h+=s.timeline.map(a=>`<div class="tl"><b>${a[1]}</b><br><span class="yr">${a[0]}</span><br><small>${a[2]}</small></div>`).join("");
   if(s.hobbies)h+=s.hobbies.map(a=>`<div class="q"><b>${a[0]}</b><small>${a[1]}</small></div>`).join("");
@@ -53,7 +62,7 @@ function focusPanel(){setTimeout(()=>{try{$('x').focus({preventScroll:true})}cat
 function restoreFocus(){const o=opener,a=document.activeElement;opener=null;if(o&&o.isConnected&&!o.closest('[inert]')&&(!a||a===document.body||$('panel').contains(a)))try{o.focus({preventScroll:true})}catch(_){}}
 const closeP=()=>{const was=$('panel').classList.contains('on');openI=-1;qTab=0;secOpen=false;$('panel').classList.remove('on','sec');if(typeof updateChip==='function')updateChip();if(was)restoreFocus()};
 $('x').onclick=closeP;addEventListener('keydown',e=>{if(e.key==='Escape')closeP()});
-function navBuild(){$('nav').innerHTML='';S.forEach((s,i)=>{const b=document.createElement('button');b.textContent=cur(i).label;b.onclick=()=>goTo(i);$('nav').appendChild(b)});navFade()}
+function navBuild(){$('nav').innerHTML='';S.forEach((s,i)=>{const b=document.createElement('button'),sub=(UI[lang].navSub||[])[i]||'';b.innerHTML=`<span>${cur(i).label}</span>`+(sub?`<small>${sub}</small>`:'');b.setAttribute('aria-label',cur(i).label+(sub?', '+sub:''));b.onclick=()=>goTo(i);$('nav').appendChild(b)});navFade()}
 /* menu bawah yang bisa digeser: tepi dipudarkan selama masih ada tombol tersembunyi di sisi itu */
 function navFade(){const n=$('nav');if(!n)return;const m=n.scrollWidth-n.clientWidth;n.classList.toggle('fl',m>2&&n.scrollLeft>4);n.classList.toggle('fr',m>2&&n.scrollLeft<m-4)}
 function navNudge(){const n=$('nav');if(!n||matchMedia('(prefers-reduced-motion: reduce)').matches||n.scrollWidth-n.clientWidth<=2||n.scrollLeft>4)return;setTimeout(()=>{n.scrollBy({left:72,behavior:'smooth'});setTimeout(()=>n.scrollBy({left:-72,behavior:'smooth'}),560)},400)}
@@ -68,9 +77,9 @@ function noGL(){const b=document.body;b.classList.add('nogl');let w=$('nogl');if
   const draw=l=>{const u=UI[l];
     w.innerHTML=`<header class="card"><p class="kick">${u.kick}</p><h1>${ME.name}</h1><p class="cls">${u.cls}</p><p>${u.intro}</p><ul class="chips">${L(u.chips,c=>`<li>${c}</li>`)}</ul><p class="ng">${NOGL[l]}</p><div class="seg" role="group" aria-label="Language">${['en','id','jp'].map(k=>`<button data-l="${k}" class="${k===l?'on':''}">${k.toUpperCase()}</button>`).join('')}</div><a class="gh" href="https://github.com/Akira2007123" target="_blank" rel="noopener">GitHub ↗</a></header>`+
       D[l].map(s=>`<section class="card"><h2>${s.title}</h2><p class="say">“${s.say}”</p>`+
-        L(s.boxes,a=>`<div class="q"><b>${a[0]}</b><span class="v">${a[1]}</span>${a[2]?`<small>${a[2]}</small>`:''}</div>`)+
+        (s.boxes&&isContact(s.boxes)?contactHTML(s.boxes):L(s.boxes,a=>`<div class="q"><b>${a[0]}</b><span class="v">${a[1]}</span>${a[2]?`<small>${a[2]}</small>`:''}</div>`))+
         L(s.skills,a=>`<div class="q"><b>${a[0]} · ${a[1]}%</b>${a[2]?`<small>${a[2]}</small>`:''}</div>`)+
-        L(s.quests,Q)+L(s.projects,Q)+L(s.hobbies,Q)+
+        L(s.quests,Q)+(s.projects?projHTML(s.projects,l):'')+L(s.hobbies,Q)+
         L(s.timeline,a=>`<div class="q"><b>${a[1]}</b><span class="v">${a[0]}</span>${a[2]?`<small>${a[2]}</small>`:''}</div>`)+
         (s.items?`<p>${L(s.items,a=>`<span class="tag">${a}</span>`)}</p>`:'')+
         (s.games?`<h3>${s.gamesT}</h3>`+L(s.games,Q):'')+`</section>`).join('');

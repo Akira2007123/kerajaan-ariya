@@ -198,6 +198,25 @@ body.nogl>*:not(#nogl){display:none!important}
 #nogl .q{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--line) 25%,transparent)}
 #nogl .q small{opacity:.8}
 #nogl .tag{display:inline-block;margin:3px;padding:3px 9px;border:2px solid var(--line);border-radius:999px;font-size:13px}
+
+/* menu bawah: nama stasiun + subjudul kategori */
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+nav button small{font-family:Nunito,"Noto Sans JP",system-ui,sans-serif;font-size:11px;font-weight:800;opacity:.75;margin-top:2px;letter-spacing:.2px}
+/* tombol kontak */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:12px 0}
+.cbtn{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 14px;border:3px solid var(--line);border-radius:10px;background:var(--bar);color:var(--ink);text-decoration:none;box-shadow:3px 3px 0 var(--line);transition:background .15s}
+.cbtn:hover,.cbtn:focus-visible{background:var(--warm);color:#2a1a10;outline:none}
+.cbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+.cbtn .ci{font-size:24px;line-height:1}
+.cbtn .ct{min-width:0}.cbtn .ct b{display:block;font-size:15px;color:inherit}
+.cbtn .h{display:block;font-size:13px;opacity:.85;overflow-wrap:anywhere}
+.cbtn .go{margin-left:auto;font-weight:900}
+.pjgh{margin:12px 0}
+/* kartu proyek */
+.pj{border:2px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0;background:color-mix(in srgb,var(--bar) 45%,transparent)}
+.pj b{display:block;color:var(--accent);font-size:17px}
+#panel .pj p,.pj p{margin:4px 0 8px}
+.pj .tg{display:inline-block;font-size:12px;font-weight:800;padding:3px 9px;margin:0 5px 5px 0;border:2px solid var(--line);border-radius:999px;background:var(--panel)}
 </style>
 </head>
 <body class="nohud">
@@ -235,9 +254,9 @@ const BX=(L,story,nat,fun,qs)=>{const j=L[0]==="ストーリー",i=L[0]==="Cerit
 const TL=(y,d)=>[["2013 – 2016","SD Kristen Ipeka Pluit, Jakarta",d[0]],["2016 – 2019","SD Pelita Bangsa, Bali",d[1]],["2019 – 2022","SMP 1 Sukamara, Kalimantan",d[2]],["2022 – 2025","SMA 1 Sukamara, Kalimantan",d[3]],["2025 – "+y,"Bina Nusantara University, Tangerang",d[4]]];
 const GM=pk=>[["Mobile Legends",pk],["Block Blast",""],["Red Dead Redemption",""],["Resident Evil",""]];
 const UI={
-en:{load:"Loading…",role:"CS Student · BINUS University",nx:"🧭 Next:",done:"✅ All villagers met!",gT:"Your quest, traveler",gS:["Meet the <b>7 villagers</b>. Each one tells a part of my story.","Every visit earns a <b>🪙 coin</b>. Collect all 7 to unlock the <b>Secret Profile</b>.","Walk with <b>WASD</b> or the joystick, or jump straight there with the <b>menu below</b>."],gGo:"Start with the Merchant →",gSkip:"Explore on my own",hint:"Move with WASD or the arrow keys. Hold right-click and drag to look around. Visit the villagers, or use the menu below.",intro:"I build web apps with TypeScript and SQL, and I’m leveling up toward AI and Machine Learning.",tag:"Enter the kingdom to explore my story, skills, and projects.",sh:"Move your cursor to rotate the crystal, then scroll to unlock the next level.",kick:"⚔ Player 1 · Lv. 19",cls:"Computer Science Student · BINUS University",chips:["🎮 Binusian Gaming","🛠 TypeScript · SQL · Python","🎯 Next quest: AI & ML","🗾 Indonesia × Japan"],go:"START",toast:"All coins collected! Well done.",close:"Close",st:"Settings",lang:"Language",gfx:"Graphics",low:"Low",high:"High",dlow:"Lighter: no shadows, less grass, fewer animals. Good for phones and older devices.",dhigh:"Best look: shadows, grass, water, birds, and fish.",back:"Back",welc:"Back to welcome",gyro:"Camera sensor",on:"On",off:"Off"},
-id:{load:"Memuat…",role:"Mahasiswa CS · BINUS University",nx:"🧭 Selanjutnya:",done:"✅ Semua penduduk sudah ditemui!",gT:"Quest-mu, traveler",gS:["Temui <b>7 penduduk</b>. Masing-masing menceritakan satu bagian hidupku.","Setiap kunjungan memberi <b>🪙 koin</b>. Kumpulkan 7 koin untuk membuka <b>Profil Rahasia</b>.","Jalan dengan <b>WASD</b> atau joystick, atau langsung ke sana lewat <b>menu di bawah</b>."],gGo:"Mulai dari Pedagang →",gSkip:"Jelajahi sendiri",hint:"Gerakkan pahlawan dengan WASD atau tombol panah. Tahan klik kanan lalu geser untuk melihat sekitar. Temui para penduduk, atau pakai menu di bawah.",intro:"Aku membangun aplikasi web dengan TypeScript dan SQL, dan sedang naik level menuju AI dan Machine Learning.",tag:"Masuki kerajaan untuk menjelajahi cerita, keahlian, dan proyekku.",sh:"Gerakkan kursor untuk memutar kristal, lalu gulir untuk membuka level berikutnya.",kick:"⚔ Player 1 · Lv. 19",cls:"Mahasiswa Computer Science · BINUS University",chips:["🎮 Binusian Gaming","🛠 TypeScript · SQL · Python","🎯 Quest berikutnya: AI & ML","🗾 Indonesia × Jepang"],go:"MULAI",toast:"Semua koin terkumpul! Hebat.",close:"Tutup",st:"Pengaturan",lang:"Bahasa",gfx:"Grafis",low:"Rendah",high:"Tinggi",dlow:"Lebih ringan: tanpa bayangan, rumput dan hewan lebih sedikit. Cocok untuk ponsel dan perangkat lama.",dhigh:"Tampilan terbaik: bayangan, rumput, air, burung, dan ikan.",back:"Kembali",welc:"Kembali ke welcome",gyro:"Sensor kamera",on:"Aktif",off:"Mati"},
-jp:{load:"読み込み中…",role:"CS専攻 · BINUS大学",nx:"🧭 次：",done:"✅ 村人全員に会いました！",gT:"旅人よ、君のクエスト",gS:["<b>7人の村人</b>に会おう。それぞれが私の物語の一部を語ります。","訪れるたびに<b>🪙 コイン</b>がもらえます。7枚集めると<b>シークレットプロフィール</b>が開きます。","<b>WASD</b>やジョイスティックで歩くか、<b>下のメニュー</b>から直接移動しよう。"],gGo:"商人から始める →",gSkip:"自由に探検する",hint:"WASDまたは矢印キーで移動。右クリックを押したままドラッグすると視点が動きます。村人を訪ねるか、下のメニューを使ってね。",intro:"TypeScriptとSQLでWebアプリを作りながら、AIと機械学習に向けてレベルアップ中です。",tag:"王国に入って、私のストーリー、スキル、プロジェクトを探検しよう。",sh:"カーソルを動かしてクリスタルを回し、スクロールして次のレベルを開こう。",kick:"⚔ プレイヤー1 · Lv. 19",cls:"コンピュータサイエンス専攻 · BINUS大学",chips:["🎮 Binusian Gaming","🛠 TypeScript · SQL · Python","🎯 次のクエスト：AI・機械学習","🗾 インドネシア × 日本"],go:"スタート",toast:"コインをすべて集めました！すごい！",close:"閉じる",st:"設定",lang:"言語",gfx:"グラフィック",low:"低",high:"高",dlow:"軽量：影なし、草と動物を減らします。スマホや古い端末向け。",dhigh:"最高画質：影、草、水、鳥、魚を表示します。",back:"戻る",welc:"ウェルカムに戻る",gyro:"カメラセンサー",on:"オン",off:"オフ"}};
+en:{load:"Loading…",ghAll:"All my code on GitHub",navSub:["About","Skills","Projects","Education","Hobbies","Favorites","Contact"],role:"CS Student · BINUS University",nx:"🧭 Next:",done:"✅ All villagers met!",gT:"Your quest, traveler",gS:["Meet the <b>7 villagers</b>. Each one tells a part of my story.","Every visit earns a <b>🪙 coin</b>. Collect all 7 to unlock the <b>Secret Profile</b>.","Walk with <b>WASD</b> or the joystick, or jump straight there with the <b>menu below</b>."],gGo:"Start with the Merchant →",gSkip:"Explore on my own",hint:"Move with WASD or the arrow keys. Hold right-click and drag to look around. Visit the villagers, or use the menu below.",intro:"I build web apps with TypeScript and SQL, and I’m leveling up toward AI and Machine Learning.",tag:"Enter the kingdom to explore my story, skills, and projects.",sh:"Move your cursor to rotate the crystal, then scroll to unlock the next level.",kick:"⚔ Player 1 · Lv. 19",cls:"Computer Science Student · BINUS University",chips:["🎮 Binusian Gaming","🛠 TypeScript · SQL · Python","🎯 Next quest: AI & ML","🗾 Indonesia × Japan"],go:"START",toast:"All coins collected! Well done.",close:"Close",st:"Settings",lang:"Language",gfx:"Graphics",low:"Low",high:"High",dlow:"Lighter: no shadows, less grass, fewer animals. Good for phones and older devices.",dhigh:"Best look: shadows, grass, water, birds, and fish.",back:"Back",welc:"Back to welcome",gyro:"Camera sensor",on:"On",off:"Off"},
+id:{load:"Memuat…",ghAll:"Semua kodeku di GitHub",navSub:["Tentang","Skill","Proyek","Pendidikan","Hobi","Favorit","Kontak"],role:"Mahasiswa CS · BINUS University",nx:"🧭 Selanjutnya:",done:"✅ Semua penduduk sudah ditemui!",gT:"Quest-mu, traveler",gS:["Temui <b>7 penduduk</b>. Masing-masing menceritakan satu bagian hidupku.","Setiap kunjungan memberi <b>🪙 koin</b>. Kumpulkan 7 koin untuk membuka <b>Profil Rahasia</b>.","Jalan dengan <b>WASD</b> atau joystick, atau langsung ke sana lewat <b>menu di bawah</b>."],gGo:"Mulai dari Pedagang →",gSkip:"Jelajahi sendiri",hint:"Gerakkan pahlawan dengan WASD atau tombol panah. Tahan klik kanan lalu geser untuk melihat sekitar. Temui para penduduk, atau pakai menu di bawah.",intro:"Aku membangun aplikasi web dengan TypeScript dan SQL, dan sedang naik level menuju AI dan Machine Learning.",tag:"Masuki kerajaan untuk menjelajahi cerita, keahlian, dan proyekku.",sh:"Gerakkan kursor untuk memutar kristal, lalu gulir untuk membuka level berikutnya.",kick:"⚔ Player 1 · Lv. 19",cls:"Mahasiswa Computer Science · BINUS University",chips:["🎮 Binusian Gaming","🛠 TypeScript · SQL · Python","🎯 Quest berikutnya: AI & ML","🗾 Indonesia × Jepang"],go:"MULAI",toast:"Semua koin terkumpul! Hebat.",close:"Tutup",st:"Pengaturan",lang:"Bahasa",gfx:"Grafis",low:"Rendah",high:"Tinggi",dlow:"Lebih ringan: tanpa bayangan, rumput dan hewan lebih sedikit. Cocok untuk ponsel dan perangkat lama.",dhigh:"Tampilan terbaik: bayangan, rumput, air, burung, dan ikan.",back:"Kembali",welc:"Kembali ke welcome",gyro:"Sensor kamera",on:"Aktif",off:"Mati"},
+jp:{load:"読み込み中…",ghAll:"すべてのコードはGitHubで",navSub:["自己紹介","スキル","プロジェクト","学歴","趣味","お気に入り","連絡先"],role:"CS専攻 · BINUS大学",nx:"🧭 次：",done:"✅ 村人全員に会いました！",gT:"旅人よ、君のクエスト",gS:["<b>7人の村人</b>に会おう。それぞれが私の物語の一部を語ります。","訪れるたびに<b>🪙 コイン</b>がもらえます。7枚集めると<b>シークレットプロフィール</b>が開きます。","<b>WASD</b>やジョイスティックで歩くか、<b>下のメニュー</b>から直接移動しよう。"],gGo:"商人から始める →",gSkip:"自由に探検する",hint:"WASDまたは矢印キーで移動。右クリックを押したままドラッグすると視点が動きます。村人を訪ねるか、下のメニューを使ってね。",intro:"TypeScriptとSQLでWebアプリを作りながら、AIと機械学習に向けてレベルアップ中です。",tag:"王国に入って、私のストーリー、スキル、プロジェクトを探検しよう。",sh:"カーソルを動かしてクリスタルを回し、スクロールして次のレベルを開こう。",kick:"⚔ プレイヤー1 · Lv. 19",cls:"コンピュータサイエンス専攻 · BINUS大学",chips:["🎮 Binusian Gaming","🛠 TypeScript · SQL · Python","🎯 次のクエスト：AI・機械学習","🗾 インドネシア × 日本"],go:"スタート",toast:"コインをすべて集めました！すごい！",close:"閉じる",st:"設定",lang:"言語",gfx:"グラフィック",low:"低",high:"高",dlow:"軽量：影なし、草と動物を減らします。スマホや古い端末向け。",dhigh:"最高画質：影、草、水、鳥、魚を表示します。",back:"戻る",welc:"ウェルカムに戻る",gyro:"カメラセンサー",on:"オン",off:"オフ"}};
 const GHL=lk("https://github.com/Akira2007123","github.com/Akira2007123");const CTG=[...CT,["GitHub",GHL]];
 const D={
 en:[
@@ -300,12 +319,21 @@ function hideGuide(){guideOn=false;for(const k in keys)keys[k]=false;lockUI(fals
 /* tap untuk melewati animasi gerbang tidak boleh ikut menekan tombol kartu yang baru muncul */
 const guideReady=()=>performance.now()-guideAt>600;
 $('g-go').onclick=()=>{if(!guideReady())return;hideGuide();goTo(0);navFade();navNudge()};$('g-skip').onclick=()=>{if(!guideReady())return;hideGuide();navFade();navNudge()};
+/* kontak: semua baris berupa link -> tampil sebagai tombol besar dengan ikon */
+const CI={email:'✉️',instagram:'📸',tiktok:'🎵',github:'🐙'};
+const isContact=b=>b.length>0&&b.every(a=>/^<a\s/.test(a[1]));
+const linkOf=v=>{const m=/href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/.exec(v);return m?{href:m[1],text:m[2]}:null};
+function contactHTML(b){return `<div class="cgrid">`+b.map(a=>{const k=linkOf(a[1]);if(!k)return '';return `<a class="cbtn" href="${k.href}" target="_blank" rel="noopener"><span class="ci" aria-hidden="true">${CI[String(a[0]).toLowerCase()]||'🔗'}</span><span class="ct"><b>${a[0]}</b><span class="h">${k.text}</span></span><span class="go" aria-hidden="true">↗</span></a>`}).join('')+`</div>`}
+/* proyek: kartu dengan deskripsi dan tag tech stack; baris GitHub jadi tombol */
+function projHTML(p,l=lang){return p.map(a=>{const k=linkOf(a[1]);if(k)return `<a class="cbtn pjgh" href="${k.href}" target="_blank" rel="noopener"><span class="ci" aria-hidden="true">🐙</span><span class="ct"><b>${UI[l].ghAll}</b><span class="h">${k.text}</span></span><span class="go" aria-hidden="true">↗</span></a>`;
+  const parts=String(a[1]).split(' · '),stack=parts.length>1?parts.pop().split(/,\s*|、/).filter(Boolean):[];
+  return `<article class="pj"><b>${a[0]}</b><p>${parts.join(' · ')}</p><div>${stack.map(t=>`<span class="tg">${t}</span>`).join('')}</div></article>`}).join('')}
 function render(i){const wasOpen=$('panel').classList.contains('on');if(!wasOpen)rememberOpener();$('panel').classList.remove('sec');
   const s=cur(i);let h=`<h2>${s.title}</h2><p class="say">“${s.say}”</p>`+(s.html||"");
-  if(s.boxes)h+=s.boxes.map(a=>`<div class="q"><b>${a[0]}</b><span class="v">${a[1]}</span>${a[2]?`<small>${a[2]}</small>`:""}</div>`).join("");
+  if(s.boxes)h+=isContact(s.boxes)?contactHTML(s.boxes):s.boxes.map(a=>`<div class="q"><b>${a[0]}</b><span class="v">${a[1]}</span>${a[2]?`<small>${a[2]}</small>`:""}</div>`).join("");
   if(s.skills)h+=s.skills.map(a=>`<div class="sk"><span>${a[0]}</span><div class="b"><i style="width:${a[1]}%"></i></div><span>${a[1]}</span>${a[2]?`<small>${a[2]}</small>`:""}</div>`).join("");
   if(s.tabs)h+=`<div class="seg">${s.tabs.map((t,k)=>`<button data-tab="${k}" class="${k===qTab?'on':''}">${t}</button>`).join('')}</div>`;
-  if(s.projects&&qTab===1)h+=s.projects.map(a=>`<div class="q"><b>${a[0]}</b><small>${a[1]}</small></div>`).join("");
+  if(s.projects&&qTab===1)h+=projHTML(s.projects);
   if(s.quests&&(!s.tabs||qTab===0))h+=s.quests.map(a=>`<div class="q"><b>${a[0]}</b><small>${a[1]}</small></div>`).join("");
   if(s.timeline)h+=s.timeline.map(a=>`<div class="tl"><b>${a[1]}</b><br><span class="yr">${a[0]}</span><br><small>${a[2]}</small></div>`).join("");
   if(s.hobbies)h+=s.hobbies.map(a=>`<div class="q"><b>${a[0]}</b><small>${a[1]}</small></div>`).join("");
@@ -322,7 +350,7 @@ function focusPanel(){setTimeout(()=>{try{$('x').focus({preventScroll:true})}cat
 function restoreFocus(){const o=opener,a=document.activeElement;opener=null;if(o&&o.isConnected&&!o.closest('[inert]')&&(!a||a===document.body||$('panel').contains(a)))try{o.focus({preventScroll:true})}catch(_){}}
 const closeP=()=>{const was=$('panel').classList.contains('on');openI=-1;qTab=0;secOpen=false;$('panel').classList.remove('on','sec');if(typeof updateChip==='function')updateChip();if(was)restoreFocus()};
 $('x').onclick=closeP;addEventListener('keydown',e=>{if(e.key==='Escape')closeP()});
-function navBuild(){$('nav').innerHTML='';S.forEach((s,i)=>{const b=document.createElement('button');b.textContent=cur(i).label;b.onclick=()=>goTo(i);$('nav').appendChild(b)});navFade()}
+function navBuild(){$('nav').innerHTML='';S.forEach((s,i)=>{const b=document.createElement('button'),sub=(UI[lang].navSub||[])[i]||'';b.innerHTML=`<span>${cur(i).label}</span>`+(sub?`<small>${sub}</small>`:'');b.setAttribute('aria-label',cur(i).label+(sub?', '+sub:''));b.onclick=()=>goTo(i);$('nav').appendChild(b)});navFade()}
 /* menu bawah yang bisa digeser: tepi dipudarkan selama masih ada tombol tersembunyi di sisi itu */
 function navFade(){const n=$('nav');if(!n)return;const m=n.scrollWidth-n.clientWidth;n.classList.toggle('fl',m>2&&n.scrollLeft>4);n.classList.toggle('fr',m>2&&n.scrollLeft<m-4)}
 function navNudge(){const n=$('nav');if(!n||matchMedia('(prefers-reduced-motion: reduce)').matches||n.scrollWidth-n.clientWidth<=2||n.scrollLeft>4)return;setTimeout(()=>{n.scrollBy({left:72,behavior:'smooth'});setTimeout(()=>n.scrollBy({left:-72,behavior:'smooth'}),560)},400)}
@@ -337,9 +365,9 @@ function noGL(){const b=document.body;b.classList.add('nogl');let w=$('nogl');if
   const draw=l=>{const u=UI[l];
     w.innerHTML=`<header class="card"><p class="kick">${u.kick}</p><h1>${ME.name}</h1><p class="cls">${u.cls}</p><p>${u.intro}</p><ul class="chips">${L(u.chips,c=>`<li>${c}</li>`)}</ul><p class="ng">${NOGL[l]}</p><div class="seg" role="group" aria-label="Language">${['en','id','jp'].map(k=>`<button data-l="${k}" class="${k===l?'on':''}">${k.toUpperCase()}</button>`).join('')}</div><a class="gh" href="https://github.com/Akira2007123" target="_blank" rel="noopener">GitHub ↗</a></header>`+
       D[l].map(s=>`<section class="card"><h2>${s.title}</h2><p class="say">“${s.say}”</p>`+
-        L(s.boxes,a=>`<div class="q"><b>${a[0]}</b><span class="v">${a[1]}</span>${a[2]?`<small>${a[2]}</small>`:''}</div>`)+
+        (s.boxes&&isContact(s.boxes)?contactHTML(s.boxes):L(s.boxes,a=>`<div class="q"><b>${a[0]}</b><span class="v">${a[1]}</span>${a[2]?`<small>${a[2]}</small>`:''}</div>`))+
         L(s.skills,a=>`<div class="q"><b>${a[0]} · ${a[1]}%</b>${a[2]?`<small>${a[2]}</small>`:''}</div>`)+
-        L(s.quests,Q)+L(s.projects,Q)+L(s.hobbies,Q)+
+        L(s.quests,Q)+(s.projects?projHTML(s.projects,l):'')+L(s.hobbies,Q)+
         L(s.timeline,a=>`<div class="q"><b>${a[1]}</b><span class="v">${a[0]}</span>${a[2]?`<small>${a[2]}</small>`:''}</div>`)+
         (s.items?`<p>${L(s.items,a=>`<span class="tag">${a}</span>`)}</p>`:'')+
         (s.games?`<h3>${s.gamesT}</h3>`+L(s.games,Q):'')+`</section>`).join('');

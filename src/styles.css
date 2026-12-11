@@ -193,3 +193,22 @@ body.nogl>*:not(#nogl){display:none!important}
 #nogl .q{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--line) 25%,transparent)}
 #nogl .q small{opacity:.8}
 #nogl .tag{display:inline-block;margin:3px;padding:3px 9px;border:2px solid var(--line);border-radius:999px;font-size:13px}
+
+/* menu bawah: nama stasiun + subjudul kategori */
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+nav button small{font-family:Nunito,"Noto Sans JP",system-ui,sans-serif;font-size:11px;font-weight:800;opacity:.75;margin-top:2px;letter-spacing:.2px}
+/* tombol kontak */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:12px 0}
+.cbtn{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 14px;border:3px solid var(--line);border-radius:10px;background:var(--bar);color:var(--ink);text-decoration:none;box-shadow:3px 3px 0 var(--line);transition:background .15s}
+.cbtn:hover,.cbtn:focus-visible{background:var(--warm);color:#2a1a10;outline:none}
+.cbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+.cbtn .ci{font-size:24px;line-height:1}
+.cbtn .ct{min-width:0}.cbtn .ct b{display:block;font-size:15px;color:inherit}
+.cbtn .h{display:block;font-size:13px;opacity:.85;overflow-wrap:anywhere}
+.cbtn .go{margin-left:auto;font-weight:900}
+.pjgh{margin:12px 0}
+/* kartu proyek */
+.pj{border:2px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0;background:color-mix(in srgb,var(--bar) 45%,transparent)}
+.pj b{display:block;color:var(--accent);font-size:17px}
+#panel .pj p,.pj p{margin:4px 0 8px}
+.pj .tg{display:inline-block;font-size:12px;font-weight:800;padding:3px 9px;margin:0 5px 5px 0;border:2px solid var(--line);border-radius:999px;background:var(--panel)}
