@@ -30,8 +30,8 @@ function showGuide(){if(guided)return;guided=true;guideOn=true;guideAt=performan
 function hideGuide(){guideOn=false;for(const k in keys)keys[k]=false;lockUI(false);$('guide').classList.remove('on')}
 /* tap untuk melewati animasi gerbang tidak boleh ikut menekan tombol kartu yang baru muncul */
 const guideReady=()=>performance.now()-guideAt>600;
-$('g-go').onclick=()=>{if(!guideReady())return;hideGuide();goTo(0)};$('g-skip').onclick=()=>{if(guideReady())hideGuide()};
-function render(i){$('panel').classList.remove('sec');
+$('g-go').onclick=()=>{if(!guideReady())return;hideGuide();goTo(0);navFade();navNudge()};$('g-skip').onclick=()=>{if(!guideReady())return;hideGuide();navFade();navNudge()};
+function render(i){const wasOpen=$('panel').classList.contains('on');if(!wasOpen)rememberOpener();$('panel').classList.remove('sec');
   const s=cur(i);let h=`<h2>${s.title}</h2><p class="say">“${s.say}”</p>`+(s.html||"");
   if(s.boxes)h+=s.boxes.map(a=>`<div class="q"><b>${a[0]}</b><span class="v">${a[1]}</span>${a[2]?`<small>${a[2]}</small>`:""}</div>`).join("");
   if(s.skills)h+=s.skills.map(a=>`<div class="sk"><span>${a[0]}</span><div class="b"><i style="width:${a[1]}%"></i></div><span>${a[1]}</span>${a[2]?`<small>${a[2]}</small>`:""}</div>`).join("");
@@ -42,16 +42,42 @@ function render(i){$('panel').classList.remove('sec');
   if(s.hobbies)h+=s.hobbies.map(a=>`<div class="q"><b>${a[0]}</b><small>${a[1]}</small></div>`).join("");
   if(s.items)h+=s.items.map(a=>`<span class="tag">${a}</span>`).join("");
   if(s.games)h+=`<h3>${s.gamesT}</h3>`+s.games.map(a=>`<div class="q"><b>${a[0]}</b>${a[1]?`<small>${a[1]}</small>`:""}</div>`).join("");
-  $('pc').innerHTML=h;$('panel').classList.add('on');$('panel').scrollTop=0;$('pc').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{qTab=+b.dataset.tab;render(i)});
+  $('pc').innerHTML=h;$('panel').setAttribute('aria-label',s.title);$('panel').classList.add('on');$('panel').scrollTop=0;if(!wasOpen)focusPanel();$('pc').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{qTab=+b.dataset.tab;render(i)});
   seen.add(i);updateNext();openI=i;secOpen=false;updateChip();
   if(typeof coins!=='undefined'&&coins[i])grab(coins[i]);
 }
-const closeP=()=>{openI=-1;qTab=0;secOpen=false;$('panel').classList.remove('on','sec');if(typeof updateChip==='function')updateChip()};
+/* fokus keyboard/pembaca layar ikut panel: ke tombol X saat dibuka, kembali ke tombol asal saat ditutup */
+let opener=null;
+function rememberOpener(){const a=document.activeElement;opener=a&&a!==document.body&&a.tagName==='BUTTON'?a:null}
+function focusPanel(){setTimeout(()=>{try{$('x').focus({preventScroll:true})}catch(_){}},80)}
+function restoreFocus(){const o=opener,a=document.activeElement;opener=null;if(o&&o.isConnected&&!o.closest('[inert]')&&(!a||a===document.body||$('panel').contains(a)))try{o.focus({preventScroll:true})}catch(_){}}
+const closeP=()=>{const was=$('panel').classList.contains('on');openI=-1;qTab=0;secOpen=false;$('panel').classList.remove('on','sec');if(typeof updateChip==='function')updateChip();if(was)restoreFocus()};
 $('x').onclick=closeP;addEventListener('keydown',e=>{if(e.key==='Escape')closeP()});
-function navBuild(){$('nav').innerHTML='';S.forEach((s,i)=>{const b=document.createElement('button');b.textContent=cur(i).label;b.onclick=()=>goTo(i);$('nav').appendChild(b)})}
+function navBuild(){$('nav').innerHTML='';S.forEach((s,i)=>{const b=document.createElement('button');b.textContent=cur(i).label;b.onclick=()=>goTo(i);$('nav').appendChild(b)});navFade()}
+/* menu bawah yang bisa digeser: tepi dipudarkan selama masih ada tombol tersembunyi di sisi itu */
+function navFade(){const n=$('nav');if(!n)return;const m=n.scrollWidth-n.clientWidth;n.classList.toggle('fl',m>2&&n.scrollLeft>4);n.classList.toggle('fr',m>2&&n.scrollLeft<m-4)}
+function navNudge(){const n=$('nav');if(!n||matchMedia('(prefers-reduced-motion: reduce)').matches||n.scrollWidth-n.clientWidth<=2||n.scrollLeft>4)return;setTimeout(()=>{n.scrollBy({left:72,behavior:'smooth'});setTimeout(()=>n.scrollBy({left:-72,behavior:'smooth'}),560)},400)}
+$('nav').addEventListener('scroll',navFade,{passive:true});addEventListener('resize',navFade);
 
 /* ====== 3D ====== */
-const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+/* fallback kalau WebGL tidak tersedia: tampilkan profil versi teks, mesin 3D berhenti di sini */
+const hasGL=()=>{try{const c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl')))}catch(_){return false}};
+const NOGL={en:"The 3D kingdom can’t run on this device or browser, so here is the text version. For the full experience, open it in Chrome or Safari on a newer device.",id:"Kerajaan 3D tidak bisa berjalan di perangkat atau browser ini, jadi ini versi teksnya. Untuk pengalaman lengkap, buka di Chrome atau Safari pada perangkat yang lebih baru.",jp:"この端末またはブラウザでは3Dの王国を表示できないため、テキスト版を表示しています。新しい端末のChromeまたはSafariでお試しください。"};
+function noGL(){const b=document.body;b.classList.add('nogl');let w=$('nogl');if(!w){w=document.createElement('main');w.id='nogl';b.appendChild(w)}
+  const L=(a,f)=>(a||[]).map(f).join(''),Q=a=>`<div class="q"><b>${a[0]}</b>${a[1]?`<small>${a[1]}</small>`:''}</div>`;
+  const draw=l=>{const u=UI[l];
+    w.innerHTML=`<header class="card"><p class="kick">${u.kick}</p><h1>${ME.name}</h1><p class="cls">${u.cls}</p><p>${u.intro}</p><ul class="chips">${L(u.chips,c=>`<li>${c}</li>`)}</ul><p class="ng">${NOGL[l]}</p><div class="seg" role="group" aria-label="Language">${['en','id','jp'].map(k=>`<button data-l="${k}" class="${k===l?'on':''}">${k.toUpperCase()}</button>`).join('')}</div><a class="gh" href="https://github.com/Akira2007123" target="_blank" rel="noopener">GitHub ↗</a></header>`+
+      D[l].map(s=>`<section class="card"><h2>${s.title}</h2><p class="say">“${s.say}”</p>`+
+        L(s.boxes,a=>`<div class="q"><b>${a[0]}</b><span class="v">${a[1]}</span>${a[2]?`<small>${a[2]}</small>`:''}</div>`)+
+        L(s.skills,a=>`<div class="q"><b>${a[0]} · ${a[1]}%</b>${a[2]?`<small>${a[2]}</small>`:''}</div>`)+
+        L(s.quests,Q)+L(s.projects,Q)+L(s.hobbies,Q)+
+        L(s.timeline,a=>`<div class="q"><b>${a[1]}</b><span class="v">${a[0]}</span>${a[2]?`<small>${a[2]}</small>`:''}</div>`)+
+        (s.items?`<p>${L(s.items,a=>`<span class="tag">${a}</span>`)}</p>`:'')+
+        (s.games?`<h3>${s.gamesT}</h3>`+L(s.games,Q):'')+`</section>`).join('');
+    document.documentElement.lang=l==='jp'?'ja':l;w.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>draw(x.dataset.l))};
+  draw(lang);throw new Error('WebGL tidak tersedia: menampilkan versi teks')}
+const cv=$('c');if(!hasGL())noGL();
+const R=(()=>{try{return new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch(_){noGL()}})();
 R.setPixelRatio(Math.min(devicePixelRatio,2));
 R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const AN=R.capabilities.getMaxAnisotropy();
@@ -547,7 +573,7 @@ function updateChip(){$('sechip').hidden=!(secUnlocked&&!secOpen&&mode==='play')
 function secretHTML(){const q=SEC[lang];return `<h2>${q.t}</h2><img class="ph" src="${PHOTO}" alt="">`+q.rows.map(a=>`<div class="q"><b>${a[0]}</b><span class="v">${a[1]==='SONGS'?`<ol class="songs">${SONGS.map(x=>`<li>${x}</li>`).join('')}</ol>`:a[1]}</span></div>`).join('')+`<button id="sec-close" class="sec-close">${q.close}</button>`}
 function secretBye(){const q=SEC[lang];$('pc').innerHTML=`<div class="bye"><p>${q.bye}</p></div>`;$('panel').scrollTop=0;byeT=setTimeout(closeP,4500)}
 let byeT=0;$('pc').addEventListener('click',e=>{if(e.target&&e.target.id==='sec-close')secretBye()});
-function showSecret(){clearTimeout(byeT);secOpen=true;openI=-2;$('pc').innerHTML=secretHTML();$('panel').classList.add('on','sec');$('panel').scrollTop=0;$('secask').classList.remove('on');updateChip()}
+function showSecret(){const wasOpen=$('panel').classList.contains('on');if(!wasOpen)rememberOpener();clearTimeout(byeT);secOpen=true;openI=-2;$('pc').innerHTML=secretHTML();$('panel').setAttribute('aria-label',SEC[lang].chip||'Secret Profile');$('panel').classList.add('on','sec');if(!wasOpen)focusPanel();$('panel').scrollTop=0;$('secask').classList.remove('on');updateChip()}
 function allCoins(){secUnlocked=true;setTimeout(()=>{if(mode==='play'){const q=SEC[lang];$('sa-t').textContent=q.all;$('sa-q').textContent=q.q;$('sa-yes').textContent=q.yes;$('sa-no').textContent=q.no;$('secask').classList.add('on')}},700)}
 $('sechip').onclick=showSecret;$('sa-yes').onclick=showSecret;$('sa-no').onclick=()=>{$('secask').classList.remove('on');updateChip()};
 $('seg-gyro').onclick=e=>{const y=e.target.dataset&&e.target.dataset.y;if(y!=null){gyroOn=y==='1';if(!gyroOn){gyY=0;gyP=0}else{g0=null;gyroInit()}applyLang()}};
@@ -563,7 +589,11 @@ function gyro(e){if(!gyroOn||e.beta==null)return;const land=innerWidth>innerHeig
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)})();
 
 const clk=new THREE.Clock(),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* render berhenti saat halaman tidak terlihat (tab lain, aplikasi di belakang) dan lanjut lagi saat kembali */
+let stopped=false;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&stopped){stopped=false;clk.getDelta();requestAnimationFrame(loop)}});
 function loop(){
+  if(document.hidden){stopped=true;return}
   const dt=Math.min(clk.getDelta(),.05),t=clk.elapsedTime;
   let dx=0,dz=0,moving=false,spd=1;
   if(mode==='play'&&!guideOn){
