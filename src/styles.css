@@ -165,3 +165,31 @@ body.touch #joy{display:block}body.nohud #joy{display:none}
 #guide.on{transform:translate(-50%,-50%) scale(1)}
 body.guiding #joy{display:none}
 @media (prefers-reduced-motion:reduce){#guide,#guidebd{transition:none}}
+
+/* menu bawah di HP: snap per tombol, area sentuh 44px, tepi pudar saat masih bisa digeser */
+@media (max-width:700px){
+  nav{scroll-snap-type:x proximity;scroll-padding-inline:10px}
+  nav button{scroll-snap-align:start;min-height:44px}
+  nav.fr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}
+  nav.fl{-webkit-mask-image:linear-gradient(90deg,transparent,#000 56px);mask-image:linear-gradient(90deg,transparent,#000 56px)}
+  nav.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 56px,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,transparent,#000 56px,#000 calc(100% - 56px),transparent)}
+}
+/* versi teks kalau WebGL tidak tersedia */
+body.nogl>*:not(#nogl){display:none!important}
+#nogl{position:fixed;inset:0;overflow:auto;padding:max(16px,env(safe-area-inset-top,0px)) 14px 40px;display:flex;flex-direction:column;align-items:center;gap:14px}
+#nogl .card{width:min(640px,100%);padding:18px 20px}
+#nogl header{text-align:center}
+#nogl h1{margin:4px 0;font-size:34px}#nogl h2{margin:0 0 6px;font-size:22px}#nogl h3{margin:14px 0 6px}
+#nogl .kick{margin:0;font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:.8}
+#nogl .cls{margin:0 0 8px;font-weight:800}
+#nogl .chips{list-style:none;padding:0;margin:10px 0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#nogl .chips li{font-size:13px;padding:4px 10px;border:2px solid var(--line);border-radius:999px;background:var(--bar)}
+#nogl .ng{font-size:14px;padding:10px 12px;border:2px dashed var(--line);border-radius:8px;text-align:left}
+#nogl .seg{display:flex;gap:6px;justify-content:center;margin:10px 0}
+#nogl .seg button{font:inherit;font-weight:800;min-height:40px;min-width:48px;border:2px solid var(--line);border-radius:6px;background:var(--bar);color:var(--ink);cursor:pointer}
+#nogl .seg button.on{background:var(--warm)}
+#nogl .gh{display:inline-block;margin-top:4px;padding:10px 16px;font-weight:800;color:#2a1a10;background:var(--warm);border:2px solid var(--line);border-radius:8px;box-shadow:3px 3px 0 var(--line);text-decoration:none}
+#nogl .say{font-style:italic;opacity:.85}
+#nogl .q{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--line) 25%,transparent)}
+#nogl .q small{opacity:.8}
+#nogl .tag{display:inline-block;margin:3px;padding:3px 9px;border:2px solid var(--line);border-radius:999px;font-size:13px}

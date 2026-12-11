@@ -18,7 +18,8 @@ export default function App() {
   useEffect(() => {
     if (booted.current) return;
     booted.current = true;
-    import("./engine/kingdom"); // dijalankan setelah elemen di bawah ini dipasang di DOM
+    // dijalankan setelah elemen di bawah ini dipasang di DOM; kalau gagal (tanpa WebGL) versi teks sudah tampil
+    import("./engine/kingdom").catch(() => {});
   }, []);
 
   return (
