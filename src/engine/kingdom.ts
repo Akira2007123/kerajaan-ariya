@@ -623,8 +623,11 @@ function loop(){
     cam.position.lerp(cp,.1);camL.set(hx-Math.sin(yw)*1.5,3.0,hz-Math.cos(yw)*1.5);cam.lookAt(camL)}
   R.render(sc,cam);requestAnimationFrame(loop);
 }
-loop();
 if(matchMedia('(pointer:coarse)').matches||'ontouchstart' in window)document.body.classList.add('touch');
+/* tema, bahasa, dan grafis diterapkan SEBELUM frame pertama, supaya shader cukup dikompilasi sekali */
 theme();
 applyLang();
 applyGfx();
+loop();
+window.__ariyaReady=true;$('go').classList.remove('wait');
+if(window.__ariyaGo)requestAnimationFrame(()=>requestAnimationFrame(start));

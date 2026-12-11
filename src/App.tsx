@@ -1,4 +1,16 @@
 import { useEffect, useRef } from "react";
+import { UI } from "./data/content";
+
+// Teks intro dirender langsung (tidak menunggu mesin 3D), dan START yang ditekan
+// sebelum mesin siap diantrekan lalu dijalankan otomatis begitu kastil selesai dibangun.
+const U = (UI as any).en;
+function earlyStart(e: { currentTarget: HTMLButtonElement }) {
+  const w = window as any;
+  if (w.__ariyaReady) return;
+  w.__ariyaGo = true;
+  e.currentTarget.classList.add("wait");
+  e.currentTarget.textContent = U.load || "Loading…";
+}
 
 // Kerangka UI (HUD, menu, panel, pengaturan). Logika game ada di src/engine/kingdom.ts
 export default function App() {
@@ -12,7 +24,7 @@ export default function App() {
   return (
     <>
       <canvas id="c" className="block touch-none"></canvas><div id="vig" aria-hidden="true"></div>
-      <div id="intro"><div className="plate"><p id="kick"></p><h1 id="in"></h1><p id="cls"></p><p id="introt"></p><ul id="chips"></ul></div><p id="tag"></p><button id="go"></button></div>
+      <div id="intro"><div className="plate"><p id="kick">{U.kick}</p><h1 id="in">Ariya Yokoo</h1><p id="cls">{U.cls}</p><p id="introt">{U.intro}</p><ul id="chips">{U.chips.map((c: string) => <li key={c}>{c}</li>)}</ul></div><p id="tag">{U.tag}</p><button id="go" onClick={earlyStart}>{U.go}</button></div>
       
       <div id="toast" className="card"></div>
       <div id="secask" className="card" role="dialog" aria-live="assertive"><h2 id="sa-t"></h2><p id="sa-q"></p><div className="yn"><button id="sa-yes"></button><button id="sa-no"></button></div></div>
