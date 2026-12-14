@@ -224,3 +224,25 @@ nav button small{font-family:Nunito,"Noto Sans JP",system-ui,sans-serif;font-siz
 
 /* inventory per kategori */
 .ig{margin:4px 0 10px}.ig h3{margin:12px 0 6px!important}
+
+/* tombol salin email */
+.crow{display:flex;gap:8px;align-items:stretch}.crow .cbtn{flex:1;min-width:0}
+.ccopy{flex:none;font:inherit;font-weight:800;font-size:13px;padding:0 12px;min-height:48px;border:3px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);box-shadow:3px 3px 0 var(--line);cursor:pointer;white-space:nowrap}
+.ccopy:hover,.ccopy:focus-visible{background:var(--warm);color:#2a1a10;outline:none}
+.ccopy:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+.ccopy.ok{background:#5aa04a;color:#fff}
+/* level skill */
+.sk{grid-template-columns:118px 1fr auto}
+.sk .lv{font-weight:800;font-size:12.5px;padding:2px 8px;border:2px solid var(--line);border-radius:999px;background:var(--bar);white-space:nowrap}
+.lvnote{font-size:12.5px!important;opacity:.75;margin-top:8px!important}
+
+/* layar sempit: tombol salin cukup ikon, supaya alamat email tidak terpotong */
+@media (max-width:440px){.ccopy{padding:0 14px;font-size:18px}.ccopy .cl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+.ccopy{position:relative}
+
+/* baris email: lebar penuh, alamat tidak dipotong ke baris baru */
+.crow{grid-column:1/-1}
+.crow .h{overflow-wrap:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:440px){.crow .go{display:none}}
+
+@media (max-width:380px){.crow .h{font-size:12px;letter-spacing:-.1px}.crow .cbtn{gap:10px;padding:10px 12px}.crow .ccopy{padding:0 11px}}

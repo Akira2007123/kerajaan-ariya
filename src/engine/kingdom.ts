@@ -38,17 +38,24 @@ const ICK={email:'gmail',gmail:'gmail',instagram:'instagram',tiktok:'tiktok',git
 const icon=n=>{const k=ICK[String(n).toLowerCase()];if(!k)return `<span class="ci ci-x" aria-hidden="true">🔗</span>`;return `<span class="ci ci-${k}" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="${SIP[k]}"/></svg></span>`};
 const isContact=b=>b.length>0&&b.every(a=>/^<a\s/.test(a[1]));
 const linkOf=v=>{const m=/href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/.exec(v);return m?{href:m[1],text:m[2]}:null};
-function contactHTML(b){return `<div class="cgrid">`+b.map(a=>{const k=linkOf(a[1]);if(!k)return '';return `<a class="cbtn" href="${k.href}" target="_blank" rel="noopener">${icon(a[0])}<span class="ct"><b>${a[0]}</b><span class="h">${k.text}</span></span><span class="go" aria-hidden="true">↗</span></a>`}).join('')+`</div>`}
+function contactHTML(b,l=lang){return `<div class="cgrid">`+b.map(a=>{const k=linkOf(a[1]);if(!k)return '';const em=/^[^\s@<>]+@[^\s@<>]+\.[a-z]{2,}$/i.test(k.text)?k.text:'';return (em?`<div class="crow">`:'')+`<a class="cbtn" href="${k.href}" target="_blank" rel="noopener">${icon(a[0])}<span class="ct"><b>${a[0]}</b><span class="h">${k.text}</span></span><span class="go" aria-hidden="true">↗</span></a>`+(em?`<button type="button" class="ccopy" data-copy="${em}" data-ok="${UI[l].copyOk}" aria-label="${UI[l].copy}: ${em}"><span aria-hidden="true">📋</span> <span class="cl">${UI[l].copy}</span></button></div>`:'')}).join('')+`</div>`}
+/* salin email: Clipboard API, dengan cadangan execCommand untuk browser dalam aplikasi (Instagram dll.) */
+function copyText(t){if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t).catch(()=>legacyCopy(t));return legacyCopy(t)}
+function legacyCopy(t){return new Promise((ok,no)=>{const x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(x);x.select();x.setSelectionRange(0,t.length);let r=false;try{r=document.execCommand('copy')}catch(_){}x.remove();r?ok():no()})}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-copy]');if(!b)return;e.preventDefault();copyText(b.dataset.copy).then(()=>{const c=b.querySelector('.cl'),o=c.textContent;b.classList.add('ok');c.textContent=b.dataset.ok;try{toast(UI[lang].copied)}catch(_){}setTimeout(()=>{b.classList.remove('ok');c.textContent=o},1800)}).catch(()=>{try{window.prompt(UI[lang].copy,b.dataset.copy)}catch(_){}})});
 /* proyek: kartu dengan deskripsi dan tag tech stack; baris GitHub jadi tombol */
 function projHTML(p,l=lang){return p.map(a=>{const k=linkOf(a[1]);if(k)return `<a class="cbtn pjgh" href="${k.href}" target="_blank" rel="noopener">${icon('github')}<span class="ct"><b>${UI[l].ghAll}</b><span class="h">${k.text}</span></span><span class="go" aria-hidden="true">↗</span></a>`;
   const parts=String(a[1]).split(' · '),stack=parts.length>1?parts.pop().split(/,\s*|、/).filter(Boolean):[];
   return `<article class="pj"><b>${a[0]}</b><p>${parts.join(' · ')}</p><div>${stack.map(t=>`<span class="tg">${t}</span>`).join('')}</div></article>`}).join('')}
 /* inventory: dikelompokkan per kategori ([judul,[item...]]), tetap mendukung daftar datar */
 const itemsHTML=it=>Array.isArray(it[0])?it.map(g=>`<div class="ig"><h3>${g[0]}</h3><div>${g[1].map(t=>`<span class="tag">${t}</span>`).join('')}</div></div>`).join(''):`<div>${it.map(a=>`<span class="tag">${a}</span>`).join('')}</div>`;
+/* skill: angka diganti level (Novice..Master); angka di data hanya dipakai untuk menentukan level */
+const tierOf=a=>typeof a[3]==='number'?Math.max(0,Math.min(4,a[3])):a[1]>=97?4:a[1]>=94?3:a[1]>=90?2:a[1]>=75?1:0;
+function skillsHTML(sk){const u=UI[lang];return sk.map(a=>{const t=tierOf(a),lv=u.lv[t];return `<div class="sk"><span>${a[0]}</span><div class="b" role="img" aria-label="${lv}"><i style="width:${(t+1)*20}%"></i></div><span class="lv">${lv}</span>${a[2]?`<small>${a[2]}</small>`:""}</div>`}).join("")+`<p class="lvnote">${u.lvNote}</p>`}
 function render(i){const wasOpen=$('panel').classList.contains('on');if(!wasOpen)rememberOpener();$('panel').classList.remove('sec');
   const s=cur(i);let h=`<h2>${s.title}</h2><p class="say">“${s.say}”</p>`+(s.html||"");
   if(s.boxes)h+=isContact(s.boxes)?contactHTML(s.boxes):s.boxes.map(a=>`<div class="q"><b>${a[0]}</b><span class="v">${a[1]}</span>${a[2]?`<small>${a[2]}</small>`:""}</div>`).join("");
-  if(s.skills)h+=s.skills.map(a=>`<div class="sk"><span>${a[0]}</span><div class="b"><i style="width:${a[1]}%"></i></div><span>${a[1]}</span>${a[2]?`<small>${a[2]}</small>`:""}</div>`).join("");
+  if(s.skills)h+=skillsHTML(s.skills);
   if(s.tabs)h+=`<div class="seg">${s.tabs.map((t,k)=>`<button data-tab="${k}" class="${k===qTab?'on':''}">${t}</button>`).join('')}</div>`;
   if(s.projects&&qTab===1)h+=projHTML(s.projects);
   if(s.quests&&(!s.tabs||qTab===0))h+=s.quests.map(a=>`<div class="q"><b>${a[0]}</b><small>${a[1]}</small></div>`).join("");
@@ -82,8 +89,8 @@ function noGL(){const b=document.body;b.classList.add('nogl');let w=$('nogl');if
   const draw=l=>{const u=UI[l];
     w.innerHTML=`<header class="card"><p class="kick">${u.kick}</p><h1>${ME.name}</h1><p class="cls">${u.cls}</p><p>${u.intro}</p><ul class="chips">${L(u.chips,c=>`<li>${c}</li>`)}</ul><p class="ng">${NOGL[l]}</p><div class="seg" role="group" aria-label="Language">${['en','id','jp'].map(k=>`<button data-l="${k}" class="${k===l?'on':''}">${k.toUpperCase()}</button>`).join('')}</div><a class="gh" href="https://github.com/Akira2007123" target="_blank" rel="noopener">GitHub ↗</a></header>`+
       D[l].map(s=>`<section class="card"><h2>${s.title}</h2><p class="say">“${s.say}”</p>`+
-        (s.boxes&&isContact(s.boxes)?contactHTML(s.boxes):L(s.boxes,a=>`<div class="q"><b>${a[0]}</b><span class="v">${a[1]}</span>${a[2]?`<small>${a[2]}</small>`:''}</div>`))+
-        L(s.skills,a=>`<div class="q"><b>${a[0]} · ${a[1]}%</b>${a[2]?`<small>${a[2]}</small>`:''}</div>`)+
+        (s.boxes&&isContact(s.boxes)?contactHTML(s.boxes,l):L(s.boxes,a=>`<div class="q"><b>${a[0]}</b><span class="v">${a[1]}</span>${a[2]?`<small>${a[2]}</small>`:''}</div>`))+
+        L(s.skills,a=>`<div class="q"><b>${a[0]} · ${UI[l].lv[tierOf(a)]}</b>${a[2]?`<small>${a[2]}</small>`:''}</div>`)+(s.skills?`<p class="lvnote">${UI[l].lvNote}</p>`:'')+
         L(s.quests,Q)+(s.projects?projHTML(s.projects,l):'')+L(s.hobbies,Q)+
         L(s.timeline,a=>`<div class="q"><b>${a[1]}</b><span class="v">${a[0]}</span>${a[2]?`<small>${a[2]}</small>`:''}</div>`)+
         (s.items?itemsHTML(s.items):'')+
