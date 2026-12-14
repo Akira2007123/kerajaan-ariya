@@ -43,6 +43,8 @@ function contactHTML(b){return `<div class="cgrid">`+b.map(a=>{const k=linkOf(a[
 function projHTML(p,l=lang){return p.map(a=>{const k=linkOf(a[1]);if(k)return `<a class="cbtn pjgh" href="${k.href}" target="_blank" rel="noopener">${icon('github')}<span class="ct"><b>${UI[l].ghAll}</b><span class="h">${k.text}</span></span><span class="go" aria-hidden="true">↗</span></a>`;
   const parts=String(a[1]).split(' · '),stack=parts.length>1?parts.pop().split(/,\s*|、/).filter(Boolean):[];
   return `<article class="pj"><b>${a[0]}</b><p>${parts.join(' · ')}</p><div>${stack.map(t=>`<span class="tg">${t}</span>`).join('')}</div></article>`}).join('')}
+/* inventory: dikelompokkan per kategori ([judul,[item...]]), tetap mendukung daftar datar */
+const itemsHTML=it=>Array.isArray(it[0])?it.map(g=>`<div class="ig"><h3>${g[0]}</h3><div>${g[1].map(t=>`<span class="tag">${t}</span>`).join('')}</div></div>`).join(''):`<div>${it.map(a=>`<span class="tag">${a}</span>`).join('')}</div>`;
 function render(i){const wasOpen=$('panel').classList.contains('on');if(!wasOpen)rememberOpener();$('panel').classList.remove('sec');
   const s=cur(i);let h=`<h2>${s.title}</h2><p class="say">“${s.say}”</p>`+(s.html||"");
   if(s.boxes)h+=isContact(s.boxes)?contactHTML(s.boxes):s.boxes.map(a=>`<div class="q"><b>${a[0]}</b><span class="v">${a[1]}</span>${a[2]?`<small>${a[2]}</small>`:""}</div>`).join("");
@@ -52,7 +54,7 @@ function render(i){const wasOpen=$('panel').classList.contains('on');if(!wasOpen
   if(s.quests&&(!s.tabs||qTab===0))h+=s.quests.map(a=>`<div class="q"><b>${a[0]}</b><small>${a[1]}</small></div>`).join("");
   if(s.timeline)h+=s.timeline.map(a=>`<div class="tl"><b>${a[1]}</b><br><span class="yr">${a[0]}</span><br><small>${a[2]}</small></div>`).join("");
   if(s.hobbies)h+=s.hobbies.map(a=>`<div class="q"><b>${a[0]}</b><small>${a[1]}</small></div>`).join("");
-  if(s.items)h+=s.items.map(a=>`<span class="tag">${a}</span>`).join("");
+  if(s.items)h+=itemsHTML(s.items);
   if(s.games)h+=`<h3>${s.gamesT}</h3>`+s.games.map(a=>`<div class="q"><b>${a[0]}</b>${a[1]?`<small>${a[1]}</small>`:""}</div>`).join("");
   $('pc').innerHTML=h;$('panel').setAttribute('aria-label',s.title);$('panel').classList.add('on');$('panel').scrollTop=0;if(!wasOpen)focusPanel();$('pc').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{qTab=+b.dataset.tab;render(i)});
   seen.add(i);updateNext();openI=i;secOpen=false;updateChip();
@@ -84,7 +86,7 @@ function noGL(){const b=document.body;b.classList.add('nogl');let w=$('nogl');if
         L(s.skills,a=>`<div class="q"><b>${a[0]} · ${a[1]}%</b>${a[2]?`<small>${a[2]}</small>`:''}</div>`)+
         L(s.quests,Q)+(s.projects?projHTML(s.projects,l):'')+L(s.hobbies,Q)+
         L(s.timeline,a=>`<div class="q"><b>${a[1]}</b><span class="v">${a[0]}</span>${a[2]?`<small>${a[2]}</small>`:''}</div>`)+
-        (s.items?`<p>${L(s.items,a=>`<span class="tag">${a}</span>`)}</p>`:'')+
+        (s.items?itemsHTML(s.items):'')+
         (s.games?`<h3>${s.gamesT}</h3>`+L(s.games,Q):'')+`</section>`).join('');
     document.documentElement.lang=l==='jp'?'ja':l;w.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>draw(x.dataset.l))};
   draw(lang);throw new Error('WebGL tidak tersedia: menampilkan versi teks')}

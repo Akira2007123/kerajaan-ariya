@@ -221,3 +221,6 @@ nav button small{font-family:Nunito,"Noto Sans JP",system-ui,sans-serif;font-siz
 .ci-tiktok{background:#000}.ci-tiktok svg{filter:drop-shadow(-1.5px -1px 0 #25F4EE) drop-shadow(1.5px 1px 0 #FE2C55)}
 .ci-github{background:#181717}
 .ci-x{background:var(--panel)}
+
+/* inventory per kategori */
+.ig{margin:4px 0 10px}.ig h3{margin:12px 0 6px!important}
