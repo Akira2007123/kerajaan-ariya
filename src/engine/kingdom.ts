@@ -6,7 +6,7 @@ const S=ME.stations,$=id=>document.getElementById(id),seen=new Set();
 let openI=-1,lang='en',qTab=0;
 const cur=i=>Object.assign({},S[i],D[lang][i]);
 function applyLang(){const u=UI[lang];document.documentElement.lang=lang==='jp'?'ja':lang;
-  $('rl').textContent=u.role;$('hint').textContent=u.hint;$('introt').textContent=u.intro;$('tag').textContent=u.tag;$('g-t').textContent=u.gT;$('g-l').innerHTML=u.gS.map(x=>`<li>${x}</li>`).join('');$('g-go').textContent=u.gGo;$('g-skip').textContent=u.gSkip;updateNext();$('kick').textContent=u.kick;$('cls').textContent=u.cls;$('chips').replaceChildren(...u.chips.map(c=>{const l=document.createElement('li');l.textContent=c;return l}));$('go').textContent=u.go;$('x').setAttribute('aria-label',u.close);
+  $('rl').textContent=u.role;$('hint').textContent=(document.body.classList.contains('touch')||matchMedia('(pointer:coarse)').matches)&&u.hintT?u.hintT:u.hint;$('introt').textContent=u.intro;$('tag').textContent=u.tag;$('g-t').textContent=u.gT;$('g-l').innerHTML=u.gS.map(x=>`<li>${x}</li>`).join('');$('g-go').textContent=u.gGo;$('g-skip').textContent=u.gSkip;updateNext();$('kick').textContent=u.kick;$('cls').textContent=u.cls;$('chips').replaceChildren(...u.chips.map(c=>{const l=document.createElement('li');l.textContent=c;return l}));$('go').textContent=u.go;$('x').setAttribute('aria-label',u.close);
   document.querySelectorAll('#seg-lang button').forEach(e=>e.classList.toggle('on',e.dataset.l===lang));
   $('st-t').textContent=u.st;$('st-gyro').textContent=u.gyro;document.querySelector('#seg-gyro [data-y="1"]').textContent=u.on;document.querySelector('#seg-gyro [data-y="0"]').textContent=u.off;
   document.querySelectorAll('#seg-gyro button').forEach(b=>b.classList.toggle('on',(b.dataset.y==='1')===gyroOn));
@@ -559,7 +559,12 @@ function applyGfx(){const lo=gfx==='low';
   try{localStorage.setItem('gfx',gfx)}catch(e){}}
 
 /* kontrol, mode intro / masuk gerbang / main */
-const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Escape')closeS();if(mode==='enter')et=E3});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+/* tombol gerak dibaca dari posisi fisiknya (e.code), jadi tetap jalan dengan layout/IME apa pun; semua dilepas saat jendela kehilangan fokus */
+const keys={},KC={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',ArrowUp:'arrowup',ArrowDown:'arrowdown',ArrowLeft:'arrowleft',ArrowRight:'arrowright'};
+const keyOf=e=>KC[e.code]||(e.key||'').toLowerCase();
+const releaseKeys=()=>{for(const k in keys)keys[k]=false};
+addEventListener('keydown',e=>{keys[keyOf(e)]=true;if(e.key==='Escape')closeS();if(mode==='enter')et=E3});addEventListener('keyup',e=>{keys[keyOf(e)]=false;keys[(e.key||'').toLowerCase()]=false});
+addEventListener('blur',releaseKeys);document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseKeys()});
 let target=null,lastNear=-1,camYaw=0,camEl=.42,gyY=0,gyP=0,gyroOn=true,g0=null;const joy={x:0,y:0};
 function goTo(i){if(mode!=='play')return;if(hero.position.distanceTo(pos[i])<2.8){render(i);lastNear=i;return}
   const dir=pos[i].clone().sub(hero.position);dir.y=0;dir.normalize();target=pos[i].clone().sub(dir.multiplyScalar(1.9))}
