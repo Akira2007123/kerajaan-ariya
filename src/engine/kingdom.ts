@@ -98,7 +98,9 @@ function noGL(){const b=document.body;b.classList.add('nogl');let w=$('nogl');if
     document.documentElement.lang=l==='jp'?'ja':l;w.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>draw(x.dataset.l))};
   draw(lang);throw new Error('WebGL tidak tersedia: menampilkan versi teks')}
 const cv=$('c');if(!hasGL())noGL();
-const R=(()=>{try{return new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch(_){noGL()}})();
+const R=(()=>{try{return new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch(_){noGL()}})();
+/* tanpa cek error shader yang sinkron: driver (terutama ANGLE di Windows) bisa mengompilasi shader secara paralel */
+R.debug.checkShaderErrors=false;
 R.setPixelRatio(Math.min(devicePixelRatio,2));
 R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const AN=R.capabilities.getMaxAnisotropy();
@@ -290,7 +292,10 @@ function womanAt(g,x,y,z){const p=new THREE.Group(),sk=SM(0xf0c09a,0,.7),dr=SM(0
   g.add(p);wom={p,hd,y0:y};return p}
 let secUnlocked=false,secOpen=false;
 let mode='intro',et=0,doorA=0;
-let gfx=(()=>{try{const v=localStorage.getItem('gfx');if(v==='low'||v==='high')return v}catch(e){}return(matchMedia('(pointer:coarse)').matches||(navigator.hardwareConcurrency||8)<=4)?'low':'high'})();
+/* grafis: pilihan pengguna disimpan di 'gfxUser'; tanpa pilihan, ditentukan otomatis dari perangkat lalu dipantau FPS-nya */
+const gpuName=(()=>{try{const g=R.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');return String(x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER))}catch(_){return ''}})();
+let gfxUser=(()=>{try{const v=localStorage.getItem('gfxUser');return v==='low'||v==='high'?v:null}catch(e){return null}})();
+let gfx=gfxUser||((matchMedia('(pointer:coarse)').matches||(navigator.hardwareConcurrency||8)<=4||/swiftshader|llvmpipe|basic render|software/i.test(gpuName))?'low':'high');
 const meshes=[],pos=[],groups=[],hits=[];
 S.forEach((s,i)=>{
   const a=SA[i],x=Math.cos(a)*7,z=Math.sin(a)*7,g=new THREE.Group();
@@ -548,7 +553,7 @@ ground.receiveShadow=true;plaza.receiveShadow=true;
 
 /* kualitas grafis */
 function applyGfx(){const lo=gfx==='low';
-  R.setPixelRatio(lo?1:Math.min(devicePixelRatio,2));resize();
+  R.setPixelRatio(lo?Math.min(1,prCap):Math.min(devicePixelRatio,1.5,prCap));resize();
   R.shadowMap.enabled=!lo;sun.castShadow=!lo;sc.traverse(o=>{if(o.material)o.material.needsUpdate=true});
   tf.count=lo?260:1700;fl.count=lo?0:(fl.userData.n||0);
   ff.children.forEach((f,i)=>f.visible=!lo||i<12);
@@ -556,14 +561,14 @@ function applyGfx(){const lo=gfx==='low';
   smoke.forEach(q=>q.visible=!lo);townLow.forEach(o=>o.visible=!lo);npcs.forEach((n,i)=>n.visible=i<(lo?2:6));
   document.querySelectorAll('#seg-gfx button').forEach(b=>b.classList.toggle('on',b.dataset.g===gfx));
   $('st-desc').textContent=lo?UI[lang].dlow:UI[lang].dhigh;
-  try{localStorage.setItem('gfx',gfx)}catch(e){}}
+}
 
 /* kontrol, mode intro / masuk gerbang / main */
 /* tombol gerak dibaca dari posisi fisiknya (e.code), jadi tetap jalan dengan layout/IME apa pun; semua dilepas saat jendela kehilangan fokus */
 const keys={},KC={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',ArrowUp:'arrowup',ArrowDown:'arrowdown',ArrowLeft:'arrowleft',ArrowRight:'arrowright'};
 const keyOf=e=>KC[e.code]||(e.key||'').toLowerCase();
 const releaseKeys=()=>{for(const k in keys)keys[k]=false};
-addEventListener('keydown',e=>{keys[keyOf(e)]=true;if(e.key==='Escape')closeS();if(mode==='enter')et=E3});addEventListener('keyup',e=>{keys[keyOf(e)]=false;keys[(e.key||'').toLowerCase()]=false});
+addEventListener('keydown',e=>{keys[keyOf(e)]=true;if(e.key==='Escape')closeS();if(mode==='enter')et0=performance.now()-E3*1000});addEventListener('keyup',e=>{keys[keyOf(e)]=false;keys[(e.key||'').toLowerCase()]=false});
 addEventListener('blur',releaseKeys);document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseKeys()});
 let target=null,lastNear=-1,camYaw=0,camEl=.42,gyY=0,gyP=0,gyroOn=true,g0=null;const joy={x:0,y:0};
 function goTo(i){if(mode!=='play')return;if(hero.position.distanceTo(pos[i])<2.8){render(i);lastNear=i;return}
@@ -572,7 +577,7 @@ const ray=new THREE.Raycaster(),pt=new THREE.Vector2();
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 let drag=null;
 function pick(x,y){pt.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(pt,cam);const h=ray.intersectObjects(hits,true);if(h.length){let o=h[0].object;while(o&&o.userData.i===undefined)o=o.parent;if(o)goTo(o.userData.i)}}
-cv.addEventListener('pointerdown',e=>{if(mode==='enter'){et=E3;return}if(mode!=='play'||guideOn)return;
+cv.addEventListener('pointerdown',e=>{if(mode==='enter'){et0=performance.now()-E3*1000;return}if(mode!=='play'||guideOn)return;
   if(e.pointerType==='mouse'&&e.button===0){pick(e.clientX,e.clientY);return}
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:e.pointerType};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;camYaw-=(e.clientX-drag.x)*.006;camEl=Math.min(1,Math.max(.12,camEl+(e.clientY-drag.y)*.004));drag.x=e.clientX;drag.y=e.clientY});
@@ -583,17 +588,17 @@ addEventListener('resize',resize);resize();
 const IP=new THREE.Vector3(-3.5,3.5,31),IL=new THREE.Vector3(.8,4,14),camL=IL.clone();
 const P1=new THREE.Vector3(0,2.9,26),L1=new THREE.Vector3(0,2.7,14),P2=new THREE.Vector3(0,2.3,9),L2=new THREE.Vector3(0,3,0),CP=new THREE.Vector3(),CL=new THREE.Vector3();
 function playCamPos(yw,el){const cd=14.2,ox=Math.sin(yw)*Math.cos(el)*cd,oz=Math.cos(yw)*Math.cos(el)*cd,oy=Math.sin(el)*cd,hx=hero.position.x,hz=hero.position.z;let f=1;while(f>.3&&Math.hypot(hx+ox*f,hz+oz*f)>12.6)f-=.04;return new THREE.Vector3(hx+ox*f,hero.position.y+oy*(1+(1-f)*.35),hz+oz*f)}
-const E1=1.6,E2=5.2,E3=8,ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+const E1=1.2,E2=3.7,E3=5.6,ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 cam.position.copy(IP);cam.lookAt(IL);
 function setMode(m){mode=m;lbs.forEach(l=>l.visible=m==='play');updateChip()}
-function startEnter(){if(mode!=='intro')return;setMode('enter');et=0;closeS();closeP();g0=null;if(document.body.classList.contains('touch'))gyroInit()}
+function startEnter(){if(mode!=='intro')return;setMode('enter');et=0;et0=performance.now();closeS();closeP();g0=null;try{toast(UI[lang].skip)}catch(_){}if(document.body.classList.contains('touch'))gyroInit()}
 function goIntro(){hideGuide();setMode('intro');$('intro').classList.remove('off');introOff=false;document.body.classList.add('nohud');$('back').hidden=true;
   gate.visible=true;doorA=0;closeP();closeS();target=null;hero.position.set(0,.16,-1);hero.rotation.y=Math.PI;lastNear=-1;camYaw=0;camEl=.42;gyY=gyP=0;resetCoins();cam.position.copy(IP);camL.copy(IL);cam.lookAt(camL)}
 function resetCoins(){got=0;coins.forEach(c=>c.visible=true);secUnlocked=false;secOpen=false;$('secask').classList.remove('on');updateChip();$('coin').textContent='🪙 0/'+coins.length;$('xpb').style.width='0%';seen.clear();updateNext()}
 const closeS=()=>$('settings').classList.remove('on');
 $('gear').onclick=()=>$('settings').classList.toggle('on');
 $('seg-lang').onclick=e=>{const l=e.target.dataset&&e.target.dataset.l;if(l&&l!==lang){lang=l;applyLang()}};
-$('seg-gfx').onclick=e=>{const g=e.target.dataset&&e.target.dataset.g;if(g&&g!==gfx){gfx=g;applyGfx()}};
+$('seg-gfx').onclick=e=>{const g=e.target.dataset&&e.target.dataset.g;if(!g)return;gfxUser=g;try{localStorage.setItem('gfxUser',g)}catch(_){}prCap=9;if(g!==gfx){gfx=g;applyGfx()}};
 $('st-welcome').onclick=goIntro;$('back').onclick=goIntro;$('st-x').onclick=closeS;
 function updateChip(){$('sechip').hidden=!(secUnlocked&&!secOpen&&mode==='play')}
 function secretHTML(){const q=SEC[lang];return `<h2>${q.t}</h2><img class="ph" src="${PHOTO}" alt="">`+q.rows.map(a=>`<div class="q"><b>${a[0]}</b><span class="v">${a[1]==='SONGS'?`<ol class="songs">${SONGS.map(x=>`<li>${x}</li>`).join('')}</ol>`:a[1]}</span></div>`).join('')+`<button id="sec-close" class="sec-close">${q.close}</button>`}
@@ -615,12 +620,18 @@ function gyro(e){if(!gyroOn||e.beta==null)return;const land=innerWidth>innerHeig
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)})();
 
 const clk=new THREE.Clock(),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* pemantau FPS: kalau berat dan pengguna belum memilih sendiri, turunkan grafis lalu resolusi */
+let prCap=9,pfT=0,pfN=0,pfSkip=1.5,et0=0;
+function perfTick(d){if(d>2)return;if(pfSkip>0){pfSkip-=d;return}pfT+=d;pfN++;if(pfT<3)return;const fps=pfN/pfT;pfT=0;pfN=0;
+  if(fps>=34||gfxUser)return;
+  if(gfx==='high'){gfx='low';applyGfx();try{toast(UI[lang].gfxAuto)}catch(_){}pfSkip=1.5}
+  else if(fps<24&&prCap>.75){prCap=.75;applyGfx();pfSkip=1.5}}
 /* render berhenti saat halaman tidak terlihat (tab lain, aplikasi di belakang) dan lanjut lagi saat kembali */
 let stopped=false;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&stopped){stopped=false;clk.getDelta();requestAnimationFrame(loop)}});
 function loop(){
   if(document.hidden){stopped=true;return}
-  const dt=Math.min(clk.getDelta(),.05),t=clk.elapsedTime;
+  const rdt=clk.getDelta(),dt=Math.min(rdt,.1),t=clk.elapsedTime;perfTick(rdt);
   let dx=0,dz=0,moving=false,spd=1;
   if(mode==='play'&&!guideOn){
     let ix=0,iy=0;
@@ -667,7 +678,7 @@ function loop(){
   /* kamera */
   if(mode==='intro'){const tp=new THREE.Vector3(IP.x+Math.sin(t*.17)*1.4,IP.y+Math.sin(t*.29)*.2,IP.z+Math.sin(t*.11)*1.2);cam.position.lerp(tp,.04);camL.lerp(IL,.05);cam.lookAt(camL);
     dL.rotation.y+=(0-dL.rotation.y)*.1;dR.rotation.y+=(0-dR.rotation.y)*.1}
-  else if(mode==='enter'){et+=dt;doorA=1.6*ease(et/1.4);dL.rotation.y=doorA;dR.rotation.y=-doorA;
+  else if(mode==='enter'){et=(performance.now()-et0)/1000;doorA=1.6*ease(et/1.4);dL.rotation.y=doorA;dR.rotation.y=-doorA;
     const P3=playCamPos(0,.42),L3=new THREE.Vector3(hx,3.0,hz-1.5);
     if(et<E1){const k=ease(et/E1);CP.lerpVectors(IP,P1,k);CL.lerpVectors(IL,L1,k)}
     else if(et<E2){const k=ease((et-E1)/(E2-E1));CP.lerpVectors(P1,P2,k);CL.lerpVectors(L1,L2,k)}
@@ -690,5 +701,5 @@ theme();
 applyLang();
 applyGfx();
 loop();
-window.__ariyaReady=true;$('go').classList.remove('wait');
+window.__ariyaReady=true;$('go').classList.remove('wait');document.body.classList.add('ready');
 if(window.__ariyaGo)requestAnimationFrame(()=>requestAnimationFrame(start));

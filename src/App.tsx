@@ -19,13 +19,14 @@ export default function App() {
     if (booted.current) return;
     booted.current = true;
     // dijalankan setelah elemen di bawah ini dipasang di DOM; kalau gagal (tanpa WebGL) versi teks sudah tampil
-    import("./engine/kingdom").catch(() => {});
+    // tunggu satu frame tergambar dulu supaya kartu intro tampil sebelum mesin 3D mulai bekerja
+    requestAnimationFrame(() => setTimeout(() => { import("./engine/kingdom").catch(() => {}); }, 0));
   }, []);
 
   return (
     <>
       <canvas id="c" className="block touch-none"></canvas><div id="vig" aria-hidden="true"></div>
-      <div id="intro"><div className="plate"><p id="kick">{U.kick}</p><h1 id="in">Ariya Yokoo</h1><p id="cls">{U.cls}</p><p id="introt">{U.intro}</p><ul id="chips">{U.chips.map((c: string) => <li key={c}>{c}</li>)}</ul></div><p id="tag">{U.tag}</p><button id="go" onClick={earlyStart}>{U.go}</button></div>
+      <div id="intro"><div className="plate"><p id="kick">{U.kick}</p><h1 id="in">Ariya Yokoo</h1><p id="cls">{U.cls}</p><p id="introt">{U.intro}</p><ul id="chips">{U.chips.map((c: string) => <li key={c}>{c}</li>)}</ul></div><p id="tag">{U.tag}</p><p id="ld" role="status"><i aria-hidden="true"></i>{U.loadK}</p><button id="go" onClick={earlyStart}>{U.go}</button></div>
       
       <div id="toast" className="card"></div>
       <div id="secask" className="card" role="dialog" aria-live="assertive"><h2 id="sa-t"></h2><p id="sa-q"></p><div className="yn"><button id="sa-yes"></button><button id="sa-no"></button></div></div>
